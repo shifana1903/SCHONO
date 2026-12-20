@@ -1,0 +1,220 @@
+/* ==========================================================================
+   SCHONO – Student Dashboard Styles
+   ========================================================================== */
+
+.welcome-banner {
+  background: linear-gradient(135deg, var(--schono-primary) 0%, #8E3B4E 100%);
+  color: #FFFFFF;
+  border-radius: var(--schono-radius-lg);
+  padding: 1.75rem 2rem;
+  position: relative;
+  overflow: hidden;
+  box-shadow: var(--schono-shadow-md);
+}
+.welcome-banner::after {
+  content: "";
+  position: absolute;
+  top: -50px;
+  right: -30px;
+  width: 210px;
+  height: 210px;
+  border-radius: 50%;
+  background: rgba(244, 221, 225, 0.14);
+}
+.welcome-banner h1 {
+  color: #FFFFFF;
+  font-size: 1.65rem;
+  margin-bottom: 0.35rem;
+}
+.welcome-banner p {
+  color: rgba(255, 255, 255, 0.88);
+  margin-bottom: 0;
+  font-size: 0.94rem;
+}
+
+.stat-card {
+  background: #FFFFFF;
+  border: 1px solid var(--schono-border);
+  border-radius: var(--schono-radius);
+  padding: 1.3rem 1.35rem;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  box-shadow: var(--schono-shadow-xs);
+  transition: var(--schono-transition);
+  height: 100%;
+}
+.stat-card:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--schono-shadow-sm);
+  border-color: var(--schono-secondary);
+}
+.stat-icon {
+  width: 52px;
+  height: 52px;
+  border-radius: 14px;
+  background: var(--schono-accent);
+  color: var(--schono-primary);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.4rem;
+  flex-shrink: 0;
+}
+.stat-icon.secondary {
+  background: #F9EFF1;
+  color: var(--schono-secondary-dark);
+}
+.stat-icon.success {
+  background: var(--schono-success-bg);
+  color: var(--schono-success);
+}
+.stat-icon.warning {
+  background: var(--schono-warning-bg);
+  color: var(--schono-warning);
+}
+.stat-value {
+  font-size: 1.7rem;
+  font-weight: 800;
+  color: var(--schono-text);
+  line-height: 1.1;
+}
+.stat-label {
+  font-size: 0.83rem;
+  color: var(--schono-text-muted);
+  font-weight: 500;
+}
+
+.profile-summary-card {
+  background: #FFFFFF;
+  border: 1px solid var(--schono-border);
+  border-radius: var(--schono-radius);
+  padding: 1.35rem;
+}
+.schono-progress {
+  height: 9px;
+  background: var(--schono-accent);
+  border-radius: 999px;
+  overflow: hidden;
+}
+.schono-progress-bar {
+  height: 100%;
+  background: var(--schono-primary);
+  border-radius: 999px;
+  transition: width 0.5s ease;
+}
+
+.status-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 0.85rem;
+}
+.status-row:last-child {
+  margin-bottom: 0;
+}
+.status-bar-track {
+  flex: 1;
+  height: 8px;
+  background: #F3ECEE;
+  border-radius: 999px;
+  overflow: hidden;
+}
+.status-bar-fill {
+  height: 100%;
+  border-radius: 999px;
+}
+
+.deadline-item {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  padding: 0.8rem 0;
+  border-bottom: 1px solid var(--schono-accent-soft);
+}
+.deadline-item:last-child {
+  border-bottom: none;
+  padding-bottom: 0;
+}
+.deadline-date-box {
+  width: 50px;
+  height: 52px;
+  border-radius: 12px;
+  background: var(--schono-accent-soft);
+  border: 1px solid var(--schono-border);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  line-height: 1.05;
+}
+.deadline-date-box .day {
+  font-size: 1.15rem;
+  font-weight: 800;
+  color: var(--schono-primary);
+}
+.deadline-date-box .month {
+  font-size: 0.68rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  color: var(--schono-secondary-dark);
+}
+
+.quick-action-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.45rem;
+  background: var(--schono-bg);
+  border: 1px solid var(--schono-border);
+  border-radius: var(--schono-radius-sm);
+  padding: 0.95rem 1rem;
+  color: var(--schono-text);
+  font-weight: 600;
+  font-size: 0.88rem;
+  transition: var(--schono-transition);
+  height: 100%;
+}
+.quick-action-btn i {
+  font-size: 1.25rem;
+  color: var(--schono-primary);
+}
+.quick-action-btn:hover {
+  background: var(--schono-accent);
+  border-color: var(--schono-secondary);
+  color: var(--schono-primary-dark);
+  transform: translateY(-2px);
+}
+
+.notif-mini-item {
+  display: flex;
+  gap: 0.8rem;
+  padding: 0.8rem 0;
+  border-bottom: 1px solid var(--schono-accent-soft);
+}
+.notif-mini-item:last-child {
+  border-bottom: none;
+  padding-bottom: 0;
+}
+.notif-mini-icon {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  background: var(--schono-accent);
+  color: var(--schono-primary);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+@media (max-width: 575.98px) {
+  .welcome-banner {
+    padding: 1.4rem 1.25rem;
+  }
+  .welcome-banner h1 {
+    font-size: 1.38rem;
+  }
+}

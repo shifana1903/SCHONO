@@ -1,0 +1,215 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/auth.css' %}">
+{% endblock %}
+
+{% block body %}
+<div class="auth-page" data-initial-mode="{{ initial_auth_mode|default:'login' }}">
+  <!-- Top Bar -->
+  <header class="auth-topbar container-fluid">
+    <a href="{% url 'home' %}" class="schono-brand" aria-label="SCHONO Home">
+      <img src="{% static 'images/schono-logo.jpeg' %}" alt="SCHONO — Your Scholarship Guide">
+    </a>
+    <div class="d-flex align-items-center gap-2">
+      <a href="{% url 'home' %}" class="btn btn-schono-ghost btn-sm d-none d-sm-inline-flex">
+        <i class="bi bi-arrow-left"></i> Back to Home
+      </a>
+      <button type="button" class="btn-icon-circle" data-bs-toggle="modal" data-bs-target="#schonoHelpModal" aria-label="Help" title="Page Help">
+        <i class="bi bi-question-lg"></i>
+      </button>
+    </div>
+  </header>
+
+  <!-- Centered Auth Card -->
+  <main class="auth-wrapper">
+    <div class="auth-card">
+      <!-- Left Visual Panel -->
+      <div class="auth-visual-panel">
+        <div>
+          <span class="badge bg-white text-primary-schono rounded-pill px-3 py-2 mb-3 fw-semibold">
+            <i class="bi bi-shield-check me-1"></i> Frontend Demonstration
+          </span>
+          <h2 class="mb-3">Your Scholarship Journey Starts Right Here.</h2>
+          <p>Access personalized sample scholarship matches, manage your documents, and track every deadline in one calm workspace.</p>
+          <ul class="auth-benefit-list">
+            <li><i class="bi bi-check-circle-fill"></i> Curated Tamil Nadu &amp; Central scholarships</li>
+            <li><i class="bi bi-check-circle-fill"></i> Interactive eligibility checklist</li>
+            <li><i class="bi bi-check-circle-fill"></i> Simulated certificate upload &amp; preview</li>
+            <li><i class="bi bi-check-circle-fill"></i> Deadline alerts &amp; application tracking</li>
+          </ul>
+        </div>
+        <div class="text-center mt-4">
+          <img src="{% static 'images/auth-illustration.svg' %}" alt="Scholarship portal illustration" class="img-fluid" style="max-height: 210px;">
+        </div>
+      </div>
+
+      <!-- Right Forms Panel -->
+      <div class="auth-form-panel">
+        <div class="demo-banner mb-3">
+          <i class="bi bi-info-circle-fill"></i>
+          <span>Demo mode only &mdash; no real authentication or passwords are stored on a server.</span>
+        </div>
+
+        <!-- Feedback Alert Container -->
+        <div id="authAlert" class="alert d-none py-2 px-3 small mb-3" role="alert"></div>
+
+        <!-- Login / Sign Up Switcher -->
+        <div class="auth-switcher" id="authSwitcher" role="tablist" aria-label="Authentication mode">
+          <button type="button" class="auth-switch-btn active" id="tabLoginBtn" role="tab" aria-selected="true" aria-controls="loginFormPane">Login</button>
+          <button type="button" class="auth-switch-btn" id="tabSignupBtn" role="tab" aria-selected="false" aria-controls="signupFormPane">Sign Up</button>
+        </div>
+
+        <!-- LOGIN FORM -->
+        <div id="loginFormPane" role="tabpanel" aria-labelledby="tabLoginBtn">
+          <div class="mb-3">
+            <h1 class="h4 fw-bold mb-1">Welcome Back</h1>
+            <p class="text-muted-schono small mb-0">Sign in to continue to your SCHONO dashboard.</p>
+          </div>
+
+          <form id="loginForm" novalidate>
+            <div class="mb-3">
+              <label for="loginEmail" class="form-label">Email Address</label>
+              <input type="email" class="form-control" id="loginEmail" placeholder="student@example.edu" required>
+              <div class="invalid-feedback">Please enter a valid email address.</div>
+            </div>
+
+            <div class="mb-3">
+              <label for="loginPassword" class="form-label">Password</label>
+              <div class="password-field-wrap">
+                <input type="password" class="form-control" id="loginPassword" placeholder="Enter your password" minlength="6" required>
+                <button type="button" class="password-toggle-btn js-toggle-password" data-target="loginPassword" aria-label="Show password">
+                  <i class="bi bi-eye"></i>
+                </button>
+              </div>
+              <div class="invalid-feedback d-none" id="loginPasswordError">Password must be at least 6 characters.</div>
+            </div>
+
+            <div class="d-flex align-items-center justify-content-between mb-4 flex-wrap gap-2">
+              <div class="form-check">
+                <input class="form-check-input" type="checkbox" id="rememberMe">
+                <label class="form-check-label small" for="rememberMe">Remember me</label>
+              </div>
+              <button type="button" class="btn btn-link p-0 small text-decoration-none fw-semibold text-primary-schono" id="showForgotBtn">
+                Forgot password?
+              </button>
+            </div>
+
+            <button type="submit" class="btn btn-schono-primary w-100 py-2 mb-3">
+              <i class="bi bi-box-arrow-in-right"></i> Login to Dashboard
+            </button>
+
+            <div class="text-center small text-muted-schono">
+              New to SCHONO?
+              <button type="button" class="btn btn-link p-0 small fw-semibold text-primary-schono text-decoration-none" id="goToSignupLink">Create an account</button>
+            </div>
+          </form>
+        </div>
+
+        <!-- SIGN UP FORM -->
+        <div id="signupFormPane" class="d-none" role="tabpanel" aria-labelledby="tabSignupBtn">
+          <div class="mb-3">
+            <h1 class="h4 fw-bold mb-1">Create Student Account</h1>
+            <p class="text-muted-schono small mb-0">Register to set up your profile and explore matching scholarships.</p>
+          </div>
+
+          <form id="signupForm" novalidate>
+            <div class="mb-3">
+              <label for="signupName" class="form-label">Full Name</label>
+              <input type="text" class="form-control" id="signupName" placeholder="e.g., Ananya Krishnan" required>
+              <div class="invalid-feedback">Please enter your full name.</div>
+            </div>
+
+            <div class="row g-3 mb-3">
+              <div class="col-sm-6">
+                <label for="signupEmail" class="form-label">Email Address</label>
+                <input type="email" class="form-control" id="signupEmail" placeholder="student@example.edu" required>
+                <div class="invalid-feedback">Enter a valid email address.</div>
+              </div>
+              <div class="col-sm-6">
+                <label for="signupMobile" class="form-label">Mobile Number</label>
+                <input type="tel" class="form-control" id="signupMobile" placeholder="10-digit mobile" pattern="[0-9]{10}" required>
+                <div class="invalid-feedback">Enter a 10-digit mobile number.</div>
+              </div>
+            </div>
+
+            <div class="row g-3 mb-3">
+              <div class="col-sm-6">
+                <label for="signupPassword" class="form-label">Password</label>
+                <div class="password-field-wrap">
+                  <input type="password" class="form-control" id="signupPassword" placeholder="Min. 6 characters" minlength="6" required>
+                  <button type="button" class="password-toggle-btn js-toggle-password" data-target="signupPassword" aria-label="Show password">
+                    <i class="bi bi-eye"></i>
+                  </button>
+                </div>
+                <div class="invalid-feedback d-none" id="signupPasswordError">At least 6 characters required.</div>
+              </div>
+              <div class="col-sm-6">
+                <label for="signupConfirm" class="form-label">Confirm Password</label>
+                <div class="password-field-wrap">
+                  <input type="password" class="form-control" id="signupConfirm" placeholder="Re-enter password" required>
+                  <button type="button" class="password-toggle-btn js-toggle-password" data-target="signupConfirm" aria-label="Show confirm password">
+                    <i class="bi bi-eye"></i>
+                  </button>
+                </div>
+                <div class="invalid-feedback d-none" id="signupConfirmError">Passwords do not match.</div>
+              </div>
+            </div>
+
+            <div class="form-check mb-3">
+              <input class="form-check-input" type="checkbox" id="acceptTerms" required>
+              <label class="form-check-label small" for="acceptTerms">
+                I agree to the SCHONO demonstration Terms &amp; Conditions and Privacy Notice.
+              </label>
+              <div class="invalid-feedback">You must accept the terms to continue.</div>
+            </div>
+
+            <button type="submit" class="btn btn-schono-primary w-100 py-2 mb-3">
+              <i class="bi bi-person-plus"></i> Create Account
+            </button>
+
+            <div class="text-center small text-muted-schono">
+              Already have an account?
+              <button type="button" class="btn btn-link p-0 small fw-semibold text-primary-schono text-decoration-none" id="goToLoginLink">Login here</button>
+            </div>
+          </form>
+        </div>
+
+        <!-- FORGOT PASSWORD PANE -->
+        <div id="forgotFormPane" class="d-none">
+          <div class="mb-3">
+            <div class="d-inline-flex align-items-center justify-content-center rounded-circle bg-accent-schono text-primary-schono mb-2" style="width: 46px; height: 46px;">
+              <i class="bi bi-key-fill fs-5"></i>
+            </div>
+            <h1 class="h4 fw-bold mb-1">Reset Password</h1>
+            <p class="text-muted-schono small mb-0">Enter your registered email address to receive a simulated password reset link.</p>
+          </div>
+
+          <form id="forgotForm" novalidate>
+            <div class="mb-3">
+              <label for="forgotEmail" class="form-label">Registered Email Address</label>
+              <input type="email" class="form-control" id="forgotEmail" placeholder="student@example.edu" required>
+              <div class="invalid-feedback">Please enter a valid email address.</div>
+            </div>
+
+            <button type="submit" class="btn btn-schono-primary w-100 py-2 mb-3">
+              <i class="bi bi-envelope-check"></i> Send Reset Link (Demo)
+            </button>
+
+            <div class="text-center">
+              <button type="button" class="btn btn-link p-0 small fw-semibold text-primary-schono text-decoration-none" id="backToLoginBtn">
+                <i class="bi bi-arrow-left"></i> Back to Login
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'js/auth.js' %}"></script>
+{% endblock %}

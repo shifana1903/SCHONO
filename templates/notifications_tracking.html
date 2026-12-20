@@ -1,0 +1,165 @@
+{% extends "app_base.html" %}
+{% load static %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/notifications.css' %}">
+{% endblock %}
+
+{% block app_content %}
+<div class="page-header">
+  <div>
+    <h1>Notifications &amp; Application Tracking</h1>
+    <p>Stay informed about announcements, deadlines, document updates, and application statuses.</p>
+  </div>
+
+  <!-- Primary Section Switcher -->
+  <div class="nt-tabs" role="tablist" aria-label="Notifications and Tracking tabs" id="ntTabsRoot" data-initial-tab="{{ initial_tab|default:'notifications' }}">
+    <button type="button" class="nt-tab-btn active" id="tabNotificationsBtn" role="tab" aria-selected="true" aria-controls="notificationsPane">
+      <i class="bi bi-bell-fill"></i> Notifications
+      <span class="badge bg-white text-primary-schono rounded-pill" id="tabUnreadBadge">0</span>
+    </button>
+    <button type="button" class="nt-tab-btn" id="tabTrackingBtn" role="tab" aria-selected="false" aria-controls="trackingPane">
+      <i class="bi bi-kanban-fill"></i> Application Tracking
+    </button>
+  </div>
+</div>
+
+<!-- NOTIFICATIONS SECTION -->
+<section id="notificationsPane" role="tabpanel" aria-labelledby="tabNotificationsBtn">
+  <div class="schono-card p-3 p-md-4 mb-3">
+    <div class="d-flex flex-wrap align-items-center justify-content-between gap-2">
+      <div class="d-flex flex-wrap gap-2" id="notifFilterPills">
+        <button type="button" class="notif-filter-pill active" data-type="all">All</button>
+        <button type="button" class="notif-filter-pill" data-type="announcement">Announcements</button>
+        <button type="button" class="notif-filter-pill" data-type="deadline">Deadlines</button>
+        <button type="button" class="notif-filter-pill" data-type="reminder">Reminders</button>
+        <button type="button" class="notif-filter-pill" data-type="verification">Verification</button>
+        <button type="button" class="notif-filter-pill" data-type="eligibility">Eligibility</button>
+      </div>
+      <button type="button" class="btn btn-schono-soft btn-sm" id="markAllNotifsReadBtn">
+        <i class="bi bi-check2-all"></i> Mark All Read
+      </button>
+    </div>
+  </div>
+
+  <div class="d-grid gap-3" id="notificationsList">
+    <!-- Rendered dynamically by notifications.js -->
+  </div>
+</section>
+
+<!-- APPLICATION TRACKING SECTION -->
+<section id="trackingPane" class="d-none" role="tabpanel" aria-labelledby="tabTrackingBtn">
+  <!-- Interactive Status KPI Filter Cards -->
+  <div class="row g-2 g-md-3 mb-4" id="trackingKpiRow">
+    <div class="col-6 col-md-4 col-lg-2">
+      <div class="tracking-kpi active" data-status="all">
+        <div class="num" id="kpiAll">0</div>
+        <div class="lbl">All</div>
+      </div>
+    </div>
+    <div class="col-6 col-md-4 col-lg-2">
+      <div class="tracking-kpi" data-status="Draft">
+        <div class="num" id="kpiDraft">0</div>
+        <div class="lbl">Draft</div>
+      </div>
+    </div>
+    <div class="col-6 col-md-4 col-lg-2">
+      <div class="tracking-kpi" data-status="Submitted">
+        <div class="num" id="kpiSubmitted">0</div>
+        <div class="lbl">Submitted</div>
+      </div>
+    </div>
+    <div class="col-6 col-md-4 col-lg-2">
+      <div class="tracking-kpi" data-status="Under Review">
+        <div class="num" id="kpiUnderReview">0</div>
+        <div class="lbl">Under Review</div>
+      </div>
+    </div>
+    <div class="col-6 col-md-4 col-lg-2">
+      <div class="tracking-kpi" data-status="Approved">
+        <div class="num" id="kpiApproved">0</div>
+        <div class="lbl">Approved</div>
+      </div>
+    </div>
+    <div class="col-6 col-md-4 col-lg-2">
+      <div class="tracking-kpi" data-status="Rejected">
+        <div class="num" id="kpiRejected">0</div>
+        <div class="lbl">Rejected</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Search & Filter Bar -->
+  <div class="schono-card p-3 mb-3">
+    <div class="row g-2 align-items-center">
+      <div class="col-md-7">
+        <input type="search" class="form-control form-control-sm" id="trackingSearchInput" placeholder="Search applications by scholarship name, provider, or ID...">
+      </div>
+      <div class="col-sm-6 col-md-3">
+        <select class="form-select form-select-sm" id="trackingStatusSelect">
+          <option value="all">All Statuses</option>
+          <option value="Draft">Draft</option>
+          <option value="Submitted">Submitted</option>
+          <option value="Under Review">Under Review</option>
+          <option value="Approved">Approved</option>
+          <option value="Rejected">Rejected</option>
+        </select>
+      </div>
+      <div class="col-sm-6 col-md-2 text-md-end">
+        <button type="button" class="btn btn-schono-ghost btn-sm w-100" id="trackingResetBtn">Reset</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Responsive Applications Table -->
+  <div class="schono-card overflow-hidden">
+    <div class="table-responsive">
+      <table class="table tracking-table mb-0">
+        <thead>
+          <tr>
+            <th>Scholarship Name</th>
+            <th>Application Date</th>
+            <th>Current Status</th>
+            <th>Deadline</th>
+            <th>Last Updated</th>
+            <th class="text-end">Action</th>
+          </tr>
+        </thead>
+        <tbody id="trackingTableBody">
+          <!-- Rendered dynamically by notifications.js -->
+        </tbody>
+      </table>
+    </div>
+    <div class="p-4 text-center text-muted-schono d-none" id="trackingEmptyState">
+      <i class="bi bi-inbox fs-2 d-block mb-2 text-secondary-schono"></i>
+      No applications match the selected search or status filter.
+    </div>
+  </div>
+</section>
+{% endblock %}
+
+{% block modals %}
+<!-- Application Status Detail & Timeline Modal -->
+<div class="modal fade" id="appTimelineModal" tabindex="-1" aria-labelledby="appTimelineModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered modal-lg">
+    <div class="modal-content border-0 shadow-lg" style="border-radius: 18px;">
+      <div class="modal-header border-bottom">
+        <div>
+          <h5 class="modal-title fw-bold mb-0" id="appTimelineModalLabel">Application Details</h5>
+          <small class="text-muted-schono" id="appTimelineId">APP-2026-101</small>
+        </div>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body p-4" id="appTimelineBody"></div>
+      <div class="modal-footer bg-cream border-top">
+        <a href="{% url 'scholarship_search' %}" class="btn btn-schono-soft btn-sm" id="appTimelineViewSchLink">View Scholarship</a>
+        <button type="button" class="btn btn-schono-primary btn-sm" data-bs-dismiss="modal">Close</button>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'js/notifications.js' %}"></script>
+{% endblock %}

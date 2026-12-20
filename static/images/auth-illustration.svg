@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 400" width="480" height="400" fill="none">
+  <defs>
+    <linearGradient id="authBg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.16"/>
+      <stop offset="100%" stop-color="#F4DDE1" stop-opacity="0.06"/>
+    </linearGradient>
+  </defs>
+  <circle cx="240" cy="200" r="155" fill="url(#authBg)"/>
+  <circle cx="115" cy="95" r="24" fill="#F4DDE1" opacity="0.18"/>
+  <circle cx="385" cy="315" r="32" fill="#C77B8B" opacity="0.22"/>
+
+  <!-- Stacked books -->
+  <rect x="130" y="274" width="220" height="30" rx="8" fill="#F4DDE1"/>
+  <rect x="148" y="283" width="184" height="12" rx="4" fill="#FFFFFF" opacity="0.65"/>
+  <rect x="150" y="242" width="180" height="30" rx="8" fill="#C77B8B"/>
+  <rect x="166" y="251" width="148" height="12" rx="4" fill="#FFFFFF" opacity="0.3"/>
+
+  <!-- Central scholarship certificate card -->
+  <rect x="145" y="102" width="190" height="128" rx="18" fill="#FFFFFF" opacity="0.96"/>
+  <rect x="168" y="124" width="46" height="46" rx="12" fill="#F4DDE1"/>
+  <path d="M191 136L177 143L191 150L205 143L191 136Z" fill="#702C3B"/>
+  <path d="M182 146V153C182 153 186 156.5 191 156.5C196 156.5 200 153 200 153V146L191 150.5L182 146Z" fill="#C77B8B"/>
+  <rect x="228" y="132" width="84" height="10" rx="5" fill="#702C3B"/>
+  <rect x="228" y="150" width="60" height="8" rx="4" fill="#C77B8B" opacity="0.7"/>
+  <rect x="168" y="186" width="144" height="8" rx="4" fill="#F4DDE1"/>
+  <rect x="168" y="202" width="108" height="8" rx="4" fill="#F4DDE1"/>
+  <circle cx="322" cy="116" r="20" fill="#C77B8B"/>
+  <path d="M313 116L319 122L331 110" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <!-- Sparkles -->
+  <path d="M98 190L101 198L109 201L101 204L98 212L95 204L87 201L95 198Z" fill="#F4DDE1" opacity="0.7"/>
+  <path d="M388 152L391 159L398 162L391 165L388 172L385 165L378 162L385 159Z" fill="#FFFAF0" opacity="0.75"/>
+</svg>

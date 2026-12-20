@@ -1,0 +1,240 @@
+{% extends "app_base.html" %}
+{% load static %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/profile.css' %}">
+{% endblock %}
+
+{% block app_content %}
+<div class="page-header">
+  <div>
+    <h1>My Profile</h1>
+    <p>View and update your personal, academic, financial, and certificate records.</p>
+  </div>
+  <div class="d-flex flex-wrap gap-2">
+    <button type="button" class="btn btn-schono-primary" id="editProfileBtn">
+      <i class="bi bi-pencil-square"></i> Edit Profile
+    </button>
+    <button type="button" class="btn btn-schono-ghost d-none" id="cancelEditProfileBtn">
+      Cancel
+    </button>
+    <button type="submit" form="profileForm" class="btn btn-schono-primary d-none" id="saveProfileBtn">
+      <i class="bi bi-check2-circle"></i> Save Changes
+    </button>
+  </div>
+</div>
+
+<!-- Profile Hero Card -->
+<section class="profile-hero-card mb-4">
+  <div class="d-flex flex-wrap align-items-center gap-4">
+    <div class="position-relative">
+      <div class="profile-avatar-lg js-student-avatar" id="profileAvatarLarge">AK</div>
+      <label for="profileImageInput" class="profile-avatar-edit-btn" title="Upload profile photo (demo)" aria-label="Change profile image">
+        <i class="bi bi-camera-fill"></i>
+      </label>
+      <input type="file" id="profileImageInput" accept="image/*" class="d-none">
+    </div>
+    <div class="flex-grow-1 min-w-0">
+      <h2 class="h3 fw-bold text-white mb-1" id="profileHeroName">Ananya Krishnan</h2>
+      <div class="opacity-75 mb-2" id="profileHeroSubtitle">B.E. Computer Science &bull; PSG College of Technology (Demo)</div>
+      <div class="d-flex flex-wrap gap-2">
+        <span class="badge bg-white text-primary-schono rounded-pill px-3 py-1 fw-semibold">
+          <i class="bi bi-geo-alt-fill me-1"></i> <span id="profileHeroLocation">Coimbatore, Tamil Nadu</span>
+        </span>
+        <span class="badge bg-white bg-opacity-25 text-white rounded-pill px-3 py-1 fw-semibold">
+          <i class="bi bi-patch-check-fill me-1"></i> <span id="profileHeroDocsBadge">Docs Verified (Demo)</span>
+        </span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Edit Mode Banner -->
+<div class="edit-mode-banner mb-4 d-none" id="editModeBanner">
+  <div>
+    <i class="bi bi-pencil-fill me-1"></i>
+    <strong>Edit Mode Active:</strong> Update any field below and click <strong>Save Changes</strong> to persist in your browser (localStorage demo).
+  </div>
+</div>
+
+<!-- Editable Profile Form -->
+<form id="profileForm" novalidate>
+  <div class="row g-4">
+    <!-- Personal Information -->
+    <div class="col-lg-6">
+      <section class="profile-section-card">
+        <h3 class="profile-section-title"><i class="bi bi-person-lines-fill"></i> Personal Information</h3>
+        <div class="row g-3">
+          <div class="col-sm-6">
+            <label for="pfFullName" class="form-label">Full Name</label>
+            <input type="text" class="form-control js-profile-field" id="pfFullName" disabled required>
+          </div>
+          <div class="col-sm-6">
+            <label for="pfDob" class="form-label">Date of Birth</label>
+            <input type="date" class="form-control js-profile-field" id="pfDob" disabled>
+          </div>
+          <div class="col-sm-6">
+            <label for="pfGender" class="form-label">Gender</label>
+            <select class="form-select js-profile-field" id="pfGender" disabled>
+              <option value="Female">Female</option>
+              <option value="Male">Male</option>
+              <option value="Non-binary">Non-binary</option>
+              <option value="Prefer not to say">Prefer not to say</option>
+            </select>
+          </div>
+          <div class="col-sm-6">
+            <label for="pfMobile" class="form-label">Mobile Number</label>
+            <input type="tel" class="form-control js-profile-field" id="pfMobile" disabled>
+          </div>
+          <div class="col-12">
+            <label for="pfEmail" class="form-label">Email Address</label>
+            <input type="email" class="form-control js-profile-field" id="pfEmail" disabled required>
+          </div>
+          <div class="col-12">
+            <label for="pfAddress" class="form-label">Address</label>
+            <input type="text" class="form-control js-profile-field" id="pfAddress" disabled>
+          </div>
+          <div class="col-sm-6">
+            <label for="pfDistrict" class="form-label">District</label>
+            <input type="text" class="form-control js-profile-field" id="pfDistrict" disabled>
+          </div>
+          <div class="col-sm-6">
+            <label for="pfState" class="form-label">State</label>
+            <select class="form-select js-profile-field" id="pfState" disabled>
+              <option value="Tamil Nadu">Tamil Nadu</option>
+              <option value="Kerala">Kerala</option>
+              <option value="Karnataka">Karnataka</option>
+              <option value="Andhra Pradesh">Andhra Pradesh</option>
+              <option value="Telangana">Telangana</option>
+              <option value="Maharashtra">Maharashtra</option>
+              <option value="Other">Other</option>
+            </select>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- Academic Information -->
+    <div class="col-lg-6">
+      <section class="profile-section-card">
+        <h3 class="profile-section-title"><i class="bi bi-mortarboard-fill"></i> Academic Information</h3>
+        <div class="row g-3">
+          <div class="col-12">
+            <label for="pfInstitution" class="form-label">Institution Name</label>
+            <input type="text" class="form-control js-profile-field" id="pfInstitution" disabled>
+          </div>
+          <div class="col-sm-6">
+            <label for="pfCourse" class="form-label">Course</label>
+            <input type="text" class="form-control js-profile-field" id="pfCourse" disabled>
+          </div>
+          <div class="col-sm-6">
+            <label for="pfEducationLevel" class="form-label">Education Level</label>
+            <select class="form-select js-profile-field" id="pfEducationLevel" disabled>
+              <option value="Higher Secondary">Higher Secondary</option>
+              <option value="Diploma">Diploma</option>
+              <option value="Undergraduate">Undergraduate</option>
+              <option value="Postgraduate">Postgraduate</option>
+            </select>
+          </div>
+          <div class="col-sm-6">
+            <label for="pfDepartment" class="form-label">Department</label>
+            <input type="text" class="form-control js-profile-field" id="pfDepartment" disabled>
+          </div>
+          <div class="col-sm-6">
+            <label for="pfAcademicYear" class="form-label">Current Academic Year</label>
+            <select class="form-select js-profile-field" id="pfAcademicYear" disabled>
+              <option value="1st Year">1st Year</option>
+              <option value="2nd Year">2nd Year</option>
+              <option value="3rd Year">3rd Year</option>
+              <option value="4th Year">4th Year</option>
+              <option value="Final Year">Final Year</option>
+            </select>
+          </div>
+          <div class="col-sm-4">
+            <label for="pfPercentage" class="form-label">Score (%)</label>
+            <input type="number" class="form-control js-profile-field" id="pfPercentage" min="0" max="100" step="0.1" disabled>
+          </div>
+          <div class="col-sm-8">
+            <label for="pfSchoolInfo" class="form-label">School Information</label>
+            <input type="text" class="form-control js-profile-field" id="pfSchoolInfo" disabled>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- Financial & Additional Information -->
+    <div class="col-lg-6">
+      <section class="profile-section-card">
+        <h3 class="profile-section-title"><i class="bi bi-wallet2"></i> Financial &amp; Additional Information</h3>
+        <div class="row g-3">
+          <div class="col-sm-6">
+            <label for="pfAnnualIncome" class="form-label">Annual Family Income (₹)</label>
+            <input type="number" class="form-control js-profile-field" id="pfAnnualIncome" min="0" step="1000" disabled>
+          </div>
+          <div class="col-sm-6">
+            <label for="pfParentOccupation" class="form-label">Parent / Guardian Occupation</label>
+            <input type="text" class="form-control js-profile-field" id="pfParentOccupation" disabled>
+          </div>
+          <div class="col-12">
+            <label for="pfIncomeCategory" class="form-label">Income Category</label>
+            <select class="form-select js-profile-field" id="pfIncomeCategory" disabled>
+              <option value="Below ₹1,00,000">Below ₹1,00,000</option>
+              <option value="Below ₹2,50,000 (EWS/Priority)">Below ₹2,50,000 (EWS / Priority)</option>
+              <option value="₹2,50,001 – ₹5,00,000">₹2,50,001 – ₹5,00,000</option>
+              <option value="₹5,00,001 – ₹8,00,000">₹5,00,001 – ₹8,00,000</option>
+              <option value="Above ₹8,00,000">Above ₹8,00,000</option>
+            </select>
+          </div>
+          <div class="col-sm-6">
+            <label for="pfCommunity" class="form-label">Community / Category</label>
+            <select class="form-select js-profile-field" id="pfCommunity" disabled>
+              <option value="OC">OC / General</option>
+              <option value="BC">BC</option>
+              <option value="MBC">MBC / DNC</option>
+              <option value="SC">SC</option>
+              <option value="ST">ST</option>
+              <option value="SCC">SCC</option>
+              <option value="Prefer not to say">Prefer not to say</option>
+            </select>
+          </div>
+          <div class="col-sm-6">
+            <label for="pfDisability" class="form-label">Disability Status</label>
+            <select class="form-select js-profile-field" id="pfDisability" disabled>
+              <option value="No">No</option>
+              <option value="Yes">Yes (40% or above)</option>
+              <option value="Prefer not to say">Prefer not to say</option>
+            </select>
+          </div>
+          <div class="col-12">
+            <label for="pfOtherInfo" class="form-label">Additional Notes</label>
+            <textarea class="form-control js-profile-field" id="pfOtherInfo" rows="2" disabled></textarea>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- Uploaded Documents & Verification Status -->
+    <div class="col-lg-6">
+      <section class="profile-section-card">
+        <div class="d-flex align-items-center justify-content-between mb-3 pb-2 border-bottom" style="border-color: var(--schono-border) !important;">
+          <h3 class="h6 fw-bold mb-0 d-flex align-items-center gap-2"><i class="bi bi-file-earmark-check text-primary-schono"></i> Uploaded Documents</h3>
+          <a href="{% url 'student_details' %}?step=5" class="btn btn-schono-soft btn-sm">
+            <i class="bi bi-upload"></i> Manage Uploads
+          </a>
+        </div>
+        <div class="d-grid gap-2" id="profileDocsList">
+          <!-- Populated dynamically from localStorage -->
+        </div>
+        <div class="demo-banner mt-3">
+          <i class="bi bi-info-circle-fill"></i>
+          <span>Certificate verification badges reflect simulated frontend checks only.</span>
+        </div>
+      </section>
+    </div>
+  </div>
+</form>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'js/dashboard.js' %}"></script>
+{% endblock %}

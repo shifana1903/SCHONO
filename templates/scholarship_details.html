@@ -1,0 +1,213 @@
+{% extends "app_base.html" %}
+{% load static %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/scholarships.css' %}">
+{% endblock %}
+
+{% block app_content %}
+<div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+  <a href="{% url 'scholarship_search' %}" class="btn btn-schono-ghost btn-sm">
+    <i class="bi bi-arrow-left"></i> Back to Search
+  </a>
+  <span class="schono-badge badge-primary-soft">
+    <i class="bi bi-info-circle"></i> Sample Record &amp; Eligibility Rules (Demo)
+  </span>
+</div>
+
+<div id="scholarshipDetailsRoot" data-scholarship-id="{{ scholarship_id|default:'' }}">
+  <div class="row g-4">
+    <!-- Main Details Column -->
+    <div class="col-lg-8">
+      <section class="detail-hero-card mb-4">
+        <div class="d-flex flex-wrap align-items-start justify-content-between gap-3 mb-3">
+          <div class="d-flex align-items-center gap-3">
+            <div class="scholarship-icon-box" style="width: 56px; height: 56px; font-size: 1.5rem;" id="detailIconBox">
+              <i class="bi bi-mortarboard-fill" id="detailIcon"></i>
+            </div>
+            <div>
+              <div class="d-flex flex-wrap gap-2 mb-1">
+                <span class="schono-badge badge-primary-soft" id="detailProviderType">Government</span>
+                <span class="schono-badge badge-secondary-soft" id="detailCategory">Merit</span>
+              </div>
+              <h1 class="h3 fw-bold mb-0" id="detailTitle">Loading scholarship...</h1>
+              <div class="small text-muted-schono mt-1" id="detailProvider"></div>
+            </div>
+          </div>
+        </div>
+
+        <p class="text-muted-schono mb-4" id="detailDescription"></p>
+
+        <div class="row g-3 mb-4">
+          <div class="col-6 col-md-3">
+            <div class="detail-kpi-tile">
+              <div class="detail-kpi-label">Amount</div>
+              <div class="detail-kpi-value text-primary-schono" id="detailAmount">—</div>
+            </div>
+          </div>
+          <div class="col-6 col-md-3">
+            <div class="detail-kpi-tile">
+              <div class="detail-kpi-label">Deadline</div>
+              <div class="detail-kpi-value" id="detailDeadline">—</div>
+            </div>
+          </div>
+          <div class="col-6 col-md-3">
+            <div class="detail-kpi-tile">
+              <div class="detail-kpi-label">State / Scope</div>
+              <div class="detail-kpi-value" id="detailState">—</div>
+            </div>
+          </div>
+          <div class="col-6 col-md-3">
+            <div class="detail-kpi-tile">
+              <div class="detail-kpi-label">Levels</div>
+              <div class="detail-kpi-value small" id="detailLevels">—</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="d-flex flex-wrap gap-2">
+          <button type="button" class="btn btn-schono-primary" id="applyNowBtn">
+            <i class="bi bi-send-check"></i> Apply Now (Demo)
+          </button>
+          <button type="button" class="btn-save-toggle js-save-scholarship" id="detailSaveBtn" data-id="">
+            <i class="bi bi-bookmark"></i> <span>Save Scholarship</span>
+          </button>
+          <a href="{% url 'scholarship_search' %}" class="btn btn-schono-outline">
+            Back to Search
+          </a>
+        </div>
+      </section>
+
+      <!-- Benefits -->
+      <section class="schono-card p-4 mb-4">
+        <h2 class="h5 fw-bold mb-3"><i class="bi bi-gift-fill text-primary-schono me-2"></i>Benefits</h2>
+        <ul class="mb-0 d-grid gap-2 ps-3" id="detailBenefits"></ul>
+      </section>
+
+      <!-- Eligibility, Academic & Income Requirements -->
+      <section class="schono-card p-4 mb-4">
+        <h2 class="h5 fw-bold mb-3"><i class="bi bi-check2-square text-primary-schono me-2"></i>Eligibility Criteria</h2>
+        <div class="row g-3">
+          <div class="col-md-6">
+            <div class="p-3 rounded-3 bg-cream border h-100" style="border-color: var(--schono-border) !important;">
+              <div class="fw-bold small text-primary-schono mb-1"><i class="bi bi-book me-1"></i> Academic Requirements</div>
+              <p class="small text-muted-schono mb-0" id="detailAcademicReq"></p>
+            </div>
+          </div>
+          <div class="col-md-6">
+            <div class="p-3 rounded-3 bg-cream border h-100" style="border-color: var(--schono-border) !important;">
+              <div class="fw-bold small text-primary-schono mb-1"><i class="bi bi-cash-stack me-1"></i> Income Requirements</div>
+              <p class="small text-muted-schono mb-0" id="detailIncomeReq"></p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Required Documents -->
+      <section class="schono-card p-4 mb-4">
+        <h2 class="h5 fw-bold mb-3"><i class="bi bi-file-earmark-text-fill text-primary-schono me-2"></i>Required Documents</h2>
+        <div class="row g-2" id="detailDocsList"></div>
+      </section>
+
+      <!-- Application Procedure -->
+      <section class="schono-card p-4">
+        <h2 class="h5 fw-bold mb-3"><i class="bi bi-list-ol text-primary-schono me-2"></i>Application Procedure</h2>
+        <div id="detailProcedure"></div>
+      </section>
+    </div>
+
+    <!-- Right Sticky Eligibility Checker -->
+    <div class="col-lg-4">
+      <aside class="eligibility-checker-card">
+        <div class="d-flex align-items-center gap-2 mb-2">
+          <div class="scholarship-icon-box" style="width: 38px; height: 38px; font-size: 1.05rem;">
+            <i class="bi bi-clipboard2-check-fill"></i>
+          </div>
+          <div>
+            <h2 class="h6 fw-bold mb-0">Eligibility Checker</h2>
+            <small class="text-muted-schono">Pre-filled from your profile</small>
+          </div>
+        </div>
+
+        <p class="small text-muted-schono mb-3">Adjust values below to run sample frontend eligibility rules for this scholarship.</p>
+
+        <form id="eligibilityCheckerForm" novalidate>
+          <div class="mb-2">
+            <label for="ecState" class="form-label small">Your State</label>
+            <select class="form-select form-select-sm" id="ecState">
+              <option value="">— Select —</option>
+              <option value="Tamil Nadu">Tamil Nadu</option>
+              <option value="Kerala">Kerala</option>
+              <option value="Karnataka">Karnataka</option>
+              <option value="Andhra Pradesh">Andhra Pradesh</option>
+              <option value="Other">Other State</option>
+            </select>
+          </div>
+          <div class="mb-2">
+            <label for="ecLevel" class="form-label small">Education Level</label>
+            <select class="form-select form-select-sm" id="ecLevel">
+              <option value="">— Select —</option>
+              <option value="Higher Secondary">Higher Secondary</option>
+              <option value="Diploma">Diploma</option>
+              <option value="ITI">ITI</option>
+              <option value="Undergraduate">Undergraduate</option>
+              <option value="Postgraduate">Postgraduate</option>
+            </select>
+          </div>
+          <div class="row g-2 mb-2">
+            <div class="col-6">
+              <label for="ecPercentage" class="form-label small">Score (%)</label>
+              <input type="number" class="form-control form-control-sm" id="ecPercentage" min="0" max="100" step="0.1" placeholder="e.g., 85">
+            </div>
+            <div class="col-6">
+              <label for="ecIncome" class="form-label small">Income (₹)</label>
+              <input type="number" class="form-control form-control-sm" id="ecIncome" min="0" step="5000" placeholder="e.g., 200000">
+            </div>
+          </div>
+          <div class="row g-2 mb-3">
+            <div class="col-6">
+              <label for="ecCommunity" class="form-label small">Community</label>
+              <select class="form-select form-select-sm" id="ecCommunity">
+                <option value="">— Select —</option>
+                <option value="OC">OC</option>
+                <option value="BC">BC</option>
+                <option value="MBC">MBC</option>
+                <option value="DNC">DNC</option>
+                <option value="SC">SC</option>
+                <option value="ST">ST</option>
+                <option value="SCC">SCC</option>
+              </select>
+            </div>
+            <div class="col-6">
+              <label for="ecGender" class="form-label small">Gender</label>
+              <select class="form-select form-select-sm" id="ecGender">
+                <option value="">— Select —</option>
+                <option value="Female">Female</option>
+                <option value="Male">Male</option>
+                <option value="Non-binary">Non-binary</option>
+              </select>
+            </div>
+          </div>
+          <div class="mb-3">
+            <label for="ecDisability" class="form-label small">Disability Status (≥40%)</label>
+            <select class="form-select form-select-sm" id="ecDisability">
+              <option value="">— Select —</option>
+              <option value="No">No</option>
+              <option value="Yes">Yes</option>
+            </select>
+          </div>
+          <button type="submit" class="btn btn-schono-primary btn-sm w-100">
+            <i class="bi bi-check2-circle"></i> Check Eligibility
+          </button>
+        </form>
+
+        <div id="eligibilityResultBox" class="mt-3 d-none"></div>
+      </aside>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'js/scholarships.js' %}"></script>
+{% endblock %}

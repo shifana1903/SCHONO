@@ -1,0 +1,59 @@
+{% extends "app_base.html" %}
+{% load static %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/recommendations.css' %}">
+{% endblock %}
+
+{% block app_content %}
+<div class="page-header">
+  <div>
+    <h1>AI Recommendations</h1>
+    <p>Personalized scholarship rankings and explanations tailored to your profile details.</p>
+  </div>
+  <span class="schono-badge badge-primary-soft">
+    <i class="bi bi-stars"></i> Simulated Match Data (No Live AI/ML)
+  </span>
+</div>
+
+<div class="demo-banner mb-4">
+  <i class="bi bi-info-circle-fill"></i>
+  <span><strong>Demonstration Notice:</strong> Rankings and match percentages below are generated from mock recommendation data and sample frontend rules to preview how AI/ML recommendations will appear once integrated.</span>
+</div>
+
+<!-- Student Profile Basis Strip -->
+<section class="rec-profile-strip mb-4">
+  <div class="d-flex flex-wrap align-items-center justify-content-between gap-3">
+    <div class="d-flex flex-wrap align-items-center gap-3">
+      <div class="d-flex align-items-center gap-2">
+        <div class="avatar-initials js-student-avatar" style="width: 42px; height: 42px;">AK</div>
+        <div>
+          <div class="fw-bold small js-student-name">Ananya Krishnan</div>
+          <div class="text-muted-schono" style="font-size: 0.78rem;" id="recProfileSummary">B.E. Computer Science &bull; 88.4% &bull; ₹1,85,000/yr &bull; BC</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="d-flex flex-wrap align-items-center gap-2">
+      <label for="recSortSelect" class="small fw-semibold text-muted-schono mb-0">Rank by:</label>
+      <select class="form-select form-select-sm" id="recSortSelect" style="width: auto;">
+        <option value="match">Match Percentage</option>
+        <option value="amount">Highest Award Amount</option>
+        <option value="deadline">Earliest Deadline</option>
+      </select>
+      <a href="{% url 'profile' %}" class="btn btn-schono-soft btn-sm">
+        <i class="bi bi-sliders"></i> Edit Profile
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- Ranked Recommendation List -->
+<section class="d-grid gap-3" id="recommendationsList">
+  <!-- Rendered dynamically by scholarships.js -->
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'js/scholarships.js' %}"></script>
+{% endblock %}

@@ -1,0 +1,164 @@
+/* ==========================================================================
+   SCHONO – Scholarship Search, Details & Saved Scholarships Styles
+   ========================================================================== */
+
+.filter-panel {
+  background: #FFFFFF;
+  border: 1px solid var(--schono-border);
+  border-radius: var(--schono-radius);
+  padding: 1.35rem;
+  box-shadow: var(--schono-shadow-xs);
+}
+
+.search-hero-bar {
+  position: relative;
+}
+.search-hero-bar i {
+  position: absolute;
+  left: 16px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--schono-primary);
+  font-size: 1.05rem;
+}
+.search-hero-bar input {
+  padding-left: 2.75rem;
+  height: 48px;
+  font-size: 0.96rem;
+  border-radius: var(--schono-radius-sm);
+}
+
+.filter-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  background: var(--schono-accent);
+  color: var(--schono-primary);
+  font-size: 0.78rem;
+  font-weight: 600;
+  padding: 0.28rem 0.65rem;
+  border-radius: 999px;
+}
+.filter-chip button {
+  background: none;
+  border: none;
+  color: var(--schono-primary);
+  padding: 0;
+  line-height: 1;
+  cursor: pointer;
+}
+
+/* Details Hero */
+.detail-hero-card {
+  background: #FFFFFF;
+  border: 1px solid var(--schono-border);
+  border-radius: var(--schono-radius-lg);
+  padding: 2rem;
+  box-shadow: var(--schono-shadow-sm);
+  border-top: 5px solid var(--schono-primary);
+}
+.detail-kpi-tile {
+  background: var(--schono-bg);
+  border: 1px solid var(--schono-border);
+  border-radius: var(--schono-radius-sm);
+  padding: 0.95rem 1.05rem;
+  height: 100%;
+}
+.detail-kpi-label {
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--schono-text-muted);
+}
+.detail-kpi-value {
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: var(--schono-text);
+  margin-top: 0.15rem;
+}
+
+.eligibility-checker-card {
+  background: #FFFFFF;
+  border: 1.5px solid var(--schono-border-strong);
+  border-radius: var(--schono-radius-lg);
+  padding: 1.5rem;
+  box-shadow: var(--schono-shadow-sm);
+  position: sticky;
+  top: 90px;
+}
+.eligibility-result-box {
+  border-radius: var(--schono-radius-sm);
+  padding: 1rem 1.1rem;
+  border: 1.5px solid transparent;
+}
+.eligibility-result-box.eligible {
+  background: var(--schono-success-bg);
+  border-color: #9DD4B8;
+  color: var(--schono-success);
+}
+.eligibility-result-box.not-eligible {
+  background: var(--schono-danger-bg);
+  border-color: #E3A0A9;
+  color: var(--schono-danger);
+}
+.eligibility-result-box.more-info {
+  background: var(--schono-warning-bg);
+  border-color: #F0CFA0;
+  color: var(--schono-warning);
+}
+.criteria-check-list {
+  list-style: none;
+  padding: 0;
+  margin: 0.75rem 0 0;
+  display: grid;
+  gap: 0.45rem;
+  font-size: 0.85rem;
+}
+.criteria-check-list li {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+  color: var(--schono-text);
+}
+
+.procedure-step {
+  display: flex;
+  gap: 0.9rem;
+  align-items: flex-start;
+  padding-bottom: 1rem;
+  margin-bottom: 1rem;
+  border-bottom: 1px solid var(--schono-accent-soft);
+}
+.procedure-step:last-child {
+  border-bottom: none;
+  padding-bottom: 0;
+  margin-bottom: 0;
+}
+.procedure-num {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: var(--schono-primary);
+  color: #FFFFFF;
+  font-weight: 700;
+  font-size: 0.84rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.empty-state-box {
+  background: #FFFFFF;
+  border: 1px dashed var(--schono-border-strong);
+  border-radius: var(--schono-radius-lg);
+  padding: 3rem 1.5rem;
+  text-align: center;
+}
+
+@media (max-width: 991.98px) {
+  .eligibility-checker-card {
+    position: static;
+  }
+}

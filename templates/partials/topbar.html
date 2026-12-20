@@ -1,0 +1,74 @@
+{% load static %}
+<header class="app-topbar">
+  <div class="d-flex align-items-center gap-2 flex-grow-1 min-w-0">
+    <!-- Mobile Sidebar Toggle -->
+    <button type="button" class="btn-icon-circle d-lg-none" id="sidebarToggleBtn" aria-label="Open navigation menu">
+      <i class="bi bi-list fs-5"></i>
+    </button>
+
+    <!-- Brand on compact mobile when sidebar is collapsed -->
+    <a href="{% url 'dashboard' %}" class="schono-brand schono-brand-mobile d-lg-none d-inline-flex me-1" aria-label="SCHONO Dashboard">
+      <img src="{% static 'images/schono-logo.jpeg' %}" alt="SCHONO — Your Scholarship Guide">
+    </a>
+
+    <!-- Global Topbar Search -->
+    <form class="topbar-search" id="topbarSearchForm" action="{% url 'scholarship_search' %}" method="get" role="search">
+      <i class="bi bi-search"></i>
+      <input type="search" class="form-control" name="q" id="topbarSearchInput" placeholder="Search scholarships, providers..." aria-label="Search scholarships">
+    </form>
+  </div>
+
+  <div class="topbar-actions">
+    <!-- Notifications Dropdown -->
+    <div class="dropdown">
+      <button type="button" class="btn-icon-circle" id="topbarNotifBtn" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Notifications">
+        <i class="bi bi-bell"></i>
+        <span class="notif-count" id="topbarNotifBadge">0</span>
+      </button>
+      <div class="dropdown-menu dropdown-menu-end dropdown-menu-schono dropdown-notif-menu" aria-labelledby="topbarNotifBtn">
+        <div class="d-flex align-items-center justify-content-between px-2 py-1 mb-1 border-bottom">
+          <span class="fw-bold small">Recent Notifications</span>
+          <button type="button" class="btn btn-link p-0 small text-decoration-none text-primary-schono" id="topbarMarkAllRead">Mark all read</button>
+        </div>
+        <div id="topbarNotifList">
+          <div class="p-3 text-center small text-muted-schono">No unread updates</div>
+        </div>
+        <div class="pt-2 px-2 border-top mt-1">
+          <a href="{% url 'notifications' %}" class="btn btn-schono-soft btn-sm w-100">
+            View All Notifications
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <!-- Contextual Help Button -->
+    <button type="button" class="btn-icon-circle" data-bs-toggle="modal" data-bs-target="#schonoHelpModal" aria-label="Help for this page" title="Page Help">
+      <i class="bi bi-question-lg"></i>
+    </button>
+
+    <!-- Student Profile Menu -->
+    <div class="dropdown">
+      <button type="button" class="btn p-0 border-0 bg-transparent d-inline-flex align-items-center gap-2" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Student profile menu">
+        <div class="avatar-initials js-student-avatar" style="width: 40px; height: 40px;">AK</div>
+        <span class="d-none d-md-inline fw-semibold small text-dark js-student-first-name">Ananya</span>
+        <i class="bi bi-chevron-down small text-muted-schono d-none d-md-inline"></i>
+      </button>
+      <ul class="dropdown-menu dropdown-menu-end dropdown-menu-schono">
+        <li class="px-3 py-2 border-bottom mb-1">
+          <div class="fw-bold small js-student-name">Ananya Krishnan</div>
+          <div class="text-muted-schono text-truncate" style="font-size: 0.78rem;" id="topbarStudentEmail">ananya.krishnan@example.edu</div>
+        </li>
+        <li><a class="dropdown-item" href="{% url 'profile' %}"><i class="bi bi-person"></i> My Profile</a></li>
+        <li><a class="dropdown-item" href="{% url 'student_details' %}"><i class="bi bi-file-earmark-check"></i> Update Details &amp; Docs</a></li>
+        <li><a class="dropdown-item" href="{% url 'saved_scholarships' %}"><i class="bi bi-bookmark-heart"></i> Saved Scholarships</a></li>
+        <li><a class="dropdown-item" href="{% url 'application_tracking' %}"><i class="bi bi-kanban"></i> Application Tracking</a></li>
+        <li><hr class="dropdown-divider my-1"></li>
+        <li>
+          <button type="button" class="dropdown-item text-danger" data-bs-toggle="modal" data-bs-target="#schonoLogoutModal">
+            <i class="bi bi-box-arrow-right"></i> Logout
+          </button>
+        </li>
+      </ul>
+    </div>
+  </div>
+</header>

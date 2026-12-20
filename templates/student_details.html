@@ -1,0 +1,352 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/student_details.css' %}">
+{% endblock %}
+
+{% block body %}
+<!-- Top Header -->
+<header class="details-topbar">
+  <div class="container d-flex align-items-center justify-content-between gap-2">
+    <a href="{% url 'home' %}" class="schono-brand" aria-label="SCHONO Home">
+      <img src="{% static 'images/schono-logo.jpeg' %}" alt="SCHONO — Your Scholarship Guide">
+    </a>
+    <div class="d-flex align-items-center gap-2">
+      <a href="{% url 'dashboard' %}" class="btn btn-schono-ghost btn-sm d-none d-sm-inline-flex">
+        <i class="bi bi-grid-1x2"></i> Skip to Dashboard
+      </a>
+      <button type="button" class="btn-icon-circle" data-bs-toggle="modal" data-bs-target="#schonoHelpModal" aria-label="Help" title="Page Help">
+        <i class="bi bi-question-lg"></i>
+      </button>
+    </div>
+  </div>
+</header>
+
+<main class="container py-4 py-md-5" style="max-width: 1020px;">
+  <!-- Header Summary -->
+  <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-4">
+    <div>
+      <span class="schono-badge badge-primary-soft mb-2"><i class="bi bi-person-vcard"></i> Step-by-Step Registration</span>
+      <h1 class="h3 fw-bold mb-1">Student Details &amp; Document Upload</h1>
+      <p class="text-muted-schono small mb-0">Provide accurate academic, financial, and certificate details to unlock personalized recommendations.</p>
+    </div>
+    <div class="text-end">
+      <div class="small fw-semibold text-primary-schono" id="stepProgressLabel">Step 1 of 5</div>
+      <div class="text-muted-schono" style="font-size: 0.78rem;">Saved automatically in demo mode</div>
+    </div>
+  </div>
+
+  <!-- Stepper -->
+  <div class="stepper-wrap">
+    <div class="stepper-track" role="tablist" aria-label="Registration steps">
+      <div class="step-node active" data-step="1" role="tab" tabindex="0">
+        <span class="step-node-circle">1</span>
+        <span class="step-node-label">Personal</span>
+      </div>
+      <div class="step-node" data-step="2" role="tab" tabindex="0">
+        <span class="step-node-circle">2</span>
+        <span class="step-node-label">Academic</span>
+      </div>
+      <div class="step-node" data-step="3" role="tab" tabindex="0">
+        <span class="step-node-circle">3</span>
+        <span class="step-node-label">Financial</span>
+      </div>
+      <div class="step-node" data-step="4" role="tab" tabindex="0">
+        <span class="step-node-circle">4</span>
+        <span class="step-node-label">Additional</span>
+      </div>
+      <div class="step-node" data-step="5" role="tab" tabindex="0">
+        <span class="step-node-circle">5</span>
+        <span class="step-node-label">Documents</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Form Wrapper -->
+  <form id="studentDetailsForm" novalidate>
+    <div class="form-section-card">
+      <!-- STEP 1: Personal Information -->
+      <section class="form-step-pane active" data-step-pane="1">
+        <div class="section-icon-header">
+          <div class="icon-box"><i class="bi bi-person-lines-fill"></i></div>
+          <div>
+            <h2 class="h5 fw-bold mb-0">Personal Information</h2>
+            <p class="small text-muted-schono mb-0">Your basic identity and contact details for scholarship communication.</p>
+          </div>
+        </div>
+
+        <div class="row g-3">
+          <div class="col-md-6">
+            <label for="sdFullName" class="form-label">Full Name <span class="text-danger">*</span></label>
+            <input type="text" class="form-control" id="sdFullName" required>
+            <div class="invalid-feedback">Full name is required.</div>
+          </div>
+          <div class="col-md-3">
+            <label for="sdDob" class="form-label">Date of Birth <span class="text-danger">*</span></label>
+            <input type="date" class="form-control" id="sdDob" required>
+            <div class="invalid-feedback">Please select your date of birth.</div>
+          </div>
+          <div class="col-md-3">
+            <label for="sdGender" class="form-label">Gender <span class="text-danger">*</span></label>
+            <select class="form-select" id="sdGender" required>
+              <option value="">Select</option>
+              <option value="Female">Female</option>
+              <option value="Male">Male</option>
+              <option value="Non-binary">Non-binary</option>
+              <option value="Prefer not to say">Prefer not to say</option>
+            </select>
+            <div class="invalid-feedback">Please select gender.</div>
+          </div>
+
+          <div class="col-md-6">
+            <label for="sdEmail" class="form-label">Email Address <span class="text-danger">*</span></label>
+            <input type="email" class="form-control" id="sdEmail" required>
+            <div class="invalid-feedback">Valid email address is required.</div>
+          </div>
+          <div class="col-md-6">
+            <label for="sdMobile" class="form-label">Mobile Number <span class="text-danger">*</span></label>
+            <input type="tel" class="form-control" id="sdMobile" pattern="[0-9]{10}" placeholder="10-digit mobile number" required>
+            <div class="invalid-feedback">Enter a valid 10-digit mobile number.</div>
+          </div>
+
+          <div class="col-12">
+            <label for="sdAddress" class="form-label">Residential Address <span class="text-danger">*</span></label>
+            <textarea class="form-control" id="sdAddress" rows="2" required></textarea>
+            <div class="invalid-feedback">Address is required.</div>
+          </div>
+
+          <div class="col-md-6">
+            <label for="sdDistrict" class="form-label">District <span class="text-danger">*</span></label>
+            <select class="form-select" id="sdDistrict" required>
+              <option value="">Select district</option>
+              <option value="Chennai">Chennai</option>
+              <option value="Coimbatore">Coimbatore</option>
+              <option value="Madurai">Madurai</option>
+              <option value="Tiruchirappalli">Tiruchirappalli</option>
+              <option value="Salem">Salem</option>
+              <option value="Tirunelveli">Tirunelveli</option>
+              <option value="Erode">Erode</option>
+              <option value="Vellore">Vellore</option>
+              <option value="Thanjavur">Thanjavur</option>
+              <option value="Thoothukudi">Thoothukudi</option>
+              <option value="Dindigul">Dindigul</option>
+              <option value="Kanyakumari">Kanyakumari</option>
+              <option value="Other">Other District</option>
+            </select>
+            <div class="invalid-feedback">Please select a district.</div>
+          </div>
+          <div class="col-md-6">
+            <label for="sdState" class="form-label">State <span class="text-danger">*</span></label>
+            <select class="form-select" id="sdState" required>
+              <option value="Tamil Nadu">Tamil Nadu</option>
+              <option value="Kerala">Kerala</option>
+              <option value="Karnataka">Karnataka</option>
+              <option value="Andhra Pradesh">Andhra Pradesh</option>
+              <option value="Telangana">Telangana</option>
+              <option value="Maharashtra">Maharashtra</option>
+              <option value="Other">Other State / UT</option>
+            </select>
+          </div>
+        </div>
+      </section>
+
+      <!-- STEP 2: Academic Information -->
+      <section class="form-step-pane" data-step-pane="2">
+        <div class="section-icon-header">
+          <div class="icon-box"><i class="bi bi-mortarboard-fill"></i></div>
+          <div>
+            <h2 class="h5 fw-bold mb-0">Academic Information</h2>
+            <p class="small text-muted-schono mb-0">Details about your current college/school, course, and academic performance.</p>
+          </div>
+        </div>
+
+        <div class="row g-3">
+          <div class="col-md-8">
+            <label for="sdInstitution" class="form-label">Institution Name <span class="text-danger">*</span></label>
+            <input type="text" class="form-control" id="sdInstitution" required>
+            <div class="invalid-feedback">Institution name is required.</div>
+          </div>
+          <div class="col-md-4">
+            <label for="sdEducationLevel" class="form-label">Education Level <span class="text-danger">*</span></label>
+            <select class="form-select" id="sdEducationLevel" required>
+              <option value="Higher Secondary">Higher Secondary</option>
+              <option value="Diploma">Diploma / ITI</option>
+              <option value="Undergraduate">Undergraduate</option>
+              <option value="Postgraduate">Postgraduate</option>
+            </select>
+          </div>
+
+          <div class="col-md-6">
+            <label for="sdCourse" class="form-label">Course <span class="text-danger">*</span></label>
+            <input type="text" class="form-control" id="sdCourse" placeholder="e.g., B.E. Computer Science" required>
+            <div class="invalid-feedback">Course is required.</div>
+          </div>
+          <div class="col-md-6">
+            <label for="sdDepartment" class="form-label">Department <span class="text-danger">*</span></label>
+            <input type="text" class="form-control" id="sdDepartment" placeholder="e.g., Computer Science & Engineering" required>
+            <div class="invalid-feedback">Department is required.</div>
+          </div>
+
+          <div class="col-md-6">
+            <label for="sdAcademicYear" class="form-label">Current Academic Year <span class="text-danger">*</span></label>
+            <select class="form-select" id="sdAcademicYear" required>
+              <option value="1st Year">1st Year</option>
+              <option value="2nd Year">2nd Year</option>
+              <option value="3rd Year">3rd Year</option>
+              <option value="4th Year">4th Year</option>
+              <option value="Final Year">Final Year</option>
+            </select>
+          </div>
+          <div class="col-md-6">
+            <label for="sdPercentage" class="form-label">Previous Academic Percentage or CGPA <span class="text-danger">*</span></label>
+            <input type="number" class="form-control" id="sdPercentage" min="0" max="100" step="0.1" placeholder="e.g., 88.4" required>
+            <div class="form-text">Enter percentage (0–100) or equivalent CGPA score (demo checker uses %).</div>
+            <div class="invalid-feedback">Enter a valid score between 0 and 100.</div>
+          </div>
+
+          <div class="col-12">
+            <label for="sdSchoolInfo" class="form-label">School Information (Classes 6–12)</label>
+            <textarea class="form-control" id="sdSchoolInfo" rows="2" placeholder="Name of school, board (State/CBSE/ICSE), and govt./private type"></textarea>
+          </div>
+        </div>
+      </section>
+
+      <!-- STEP 3: Financial Information -->
+      <section class="form-step-pane" data-step-pane="3">
+        <div class="section-icon-header">
+          <div class="icon-box"><i class="bi bi-wallet2"></i></div>
+          <div>
+            <h2 class="h5 fw-bold mb-0">Financial Information</h2>
+            <p class="small text-muted-schono mb-0">Used to match need-based and merit-cum-means scholarship thresholds.</p>
+          </div>
+        </div>
+
+        <div class="row g-3">
+          <div class="col-md-6">
+            <label for="sdAnnualIncome" class="form-label">Annual Family Income (₹) <span class="text-danger">*</span></label>
+            <input type="number" class="form-control" id="sdAnnualIncome" min="0" step="1000" placeholder="e.g., 185000" required>
+            <div class="invalid-feedback">Please enter annual family income.</div>
+          </div>
+          <div class="col-md-6">
+            <label for="sdParentOccupation" class="form-label">Parent / Guardian Occupation <span class="text-danger">*</span></label>
+            <input type="text" class="form-control" id="sdParentOccupation" placeholder="e.g., Agriculture, Textiles, Salaried" required>
+            <div class="invalid-feedback">Parent/guardian occupation is required.</div>
+          </div>
+          <div class="col-12">
+            <label for="sdIncomeCategory" class="form-label">Income Category <span class="text-danger">*</span></label>
+            <select class="form-select" id="sdIncomeCategory" required>
+              <option value="Below ₹1,00,000">Below ₹1,00,000</option>
+              <option value="Below ₹2,50,000 (EWS/Priority)">Below ₹2,50,000 (EWS / Priority)</option>
+              <option value="₹2,50,001 – ₹5,00,000">₹2,50,001 – ₹5,00,000</option>
+              <option value="₹5,00,001 – ₹8,00,000">₹5,00,001 – ₹8,00,000</option>
+              <option value="Above ₹8,00,000">Above ₹8,00,000</option>
+            </select>
+          </div>
+        </div>
+      </section>
+
+      <!-- STEP 4: Additional Information -->
+      <section class="form-step-pane" data-step-pane="4">
+        <div class="section-icon-header">
+          <div class="icon-box"><i class="bi bi-card-checklist"></i></div>
+          <div>
+            <h2 class="h5 fw-bold mb-0">Additional Information</h2>
+            <p class="small text-muted-schono mb-0">Optional category and special-consideration fields relevant to specific schemes.</p>
+          </div>
+        </div>
+
+        <div class="row g-3">
+          <div class="col-md-6">
+            <label for="sdCommunity" class="form-label">Community / Category (where applicable)</label>
+            <select class="form-select" id="sdCommunity">
+              <option value="OC">OC / General</option>
+              <option value="BC">BC (Backward Class)</option>
+              <option value="MBC">MBC / DNC</option>
+              <option value="SC">SC</option>
+              <option value="ST">ST</option>
+              <option value="SCC">SCC</option>
+              <option value="Prefer not to say">Prefer not to say</option>
+            </select>
+          </div>
+          <div class="col-md-6">
+            <label for="sdDisability" class="form-label">Disability Status (where applicable)</label>
+            <select class="form-select" id="sdDisability">
+              <option value="No">No</option>
+              <option value="Yes">Yes (40% or above)</option>
+              <option value="Prefer not to say">Prefer not to say</option>
+            </select>
+          </div>
+          <div class="col-12">
+            <label for="sdOtherInfo" class="form-label">Other Scholarship-Related Information</label>
+            <textarea class="form-control" id="sdOtherInfo" rows="3" placeholder="e.g., First graduate status, sports achievements, single-parent household, hostel residence..."></textarea>
+          </div>
+        </div>
+      </section>
+
+      <!-- STEP 5: Document Upload & Simulated Certificate Verification -->
+      <section class="form-step-pane" data-step-pane="5">
+        <div class="section-icon-header">
+          <div class="icon-box"><i class="bi bi-file-earmark-check-fill"></i></div>
+          <div>
+            <h2 class="h5 fw-bold mb-0">Document Upload &amp; Certificate Verification</h2>
+            <p class="small text-muted-schono mb-0">Upload supporting certificates to run a simulated frontend validation check.</p>
+          </div>
+        </div>
+
+        <div class="demo-banner mb-4">
+          <i class="bi bi-shield-exclamation"></i>
+          <span><strong>Simulated Verification Notice:</strong> Real government certificate authenticity is <strong>not</strong> checked here. This frontend workflow accepts PDF, JPG, or PNG files up to 5 MB. To test the <em>Invalid</em> state, upload an unsupported file type (e.g., .txt), a file &gt; 5 MB, or a filename containing <code>invalid</code>, <code>fake</code>, or <code>corrupt</code>.</span>
+        </div>
+
+        <div class="row g-3" id="docUploadGrid">
+          <!-- Rendered dynamically by student_details.js -->
+        </div>
+
+        <!-- Overall Verification Summary -->
+        <div class="mt-4 p-3 rounded-3 border d-flex flex-wrap align-items-center justify-content-between gap-2" id="verificationSummaryBar">
+          <div class="d-flex align-items-center gap-2">
+            <i class="bi bi-hourglass-split fs-5 text-primary-schono" id="verificationSummaryIcon"></i>
+            <span class="small fw-semibold" id="verificationSummaryText">Checking required certificates...</span>
+          </div>
+          <button type="button" class="btn btn-schono-soft btn-sm" id="loadSampleDocsBtn">
+            <i class="bi bi-magic"></i> Restore Valid Demo Docs
+          </button>
+        </div>
+      </section>
+
+      <!-- Navigation Actions -->
+      <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 pt-4 mt-4 border-top" style="border-color: var(--schono-border) !important;">
+        <button type="button" class="btn btn-schono-outline" id="prevStepBtn">
+          <i class="bi bi-arrow-left"></i> Previous
+        </button>
+        <div class="d-flex align-items-center gap-2">
+          <button type="button" class="btn btn-schono-primary" id="nextStepBtn">
+            Continue <i class="bi bi-arrow-right"></i>
+          </button>
+          <button type="submit" class="btn btn-schono-primary d-none" id="finishDetailsBtn">
+            Continue to Dashboard <i class="bi bi-check2-circle"></i>
+          </button>
+        </div>
+      </div>
+    </div>
+  </form>
+</main>
+
+<!-- Document Preview Modal -->
+<div class="modal fade" id="docPreviewModal" tabindex="-1" aria-labelledby="docPreviewModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered modal-lg">
+    <div class="modal-content border-0 shadow-lg" style="border-radius: 18px;">
+      <div class="modal-header border-bottom">
+        <h5 class="modal-title fw-bold" id="docPreviewModalLabel">Document Preview</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body p-4 text-center" id="docPreviewModalBody"></div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'js/student_details.js' %}"></script>
+{% endblock %}

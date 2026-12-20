@@ -1,0 +1,73 @@
+{% extends "app_base.html" %}
+{% load static %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/scholarships.css' %}">
+{% endblock %}
+
+{% block app_content %}
+<div class="page-header">
+  <div>
+    <h1>Saved Scholarships</h1>
+    <p>Review, search, and manage the scholarships you have bookmarked.</p>
+  </div>
+  <a href="{% url 'scholarship_search' %}" class="btn btn-schono-primary btn-sm">
+    <i class="bi bi-plus-lg"></i> Find More Scholarships
+  </a>
+</div>
+
+<!-- Search Bar & Count -->
+<section class="filter-panel mb-4">
+  <div class="row g-3 align-items-center">
+    <div class="col-md-8">
+      <div class="search-hero-bar">
+        <i class="bi bi-search"></i>
+        <input type="search" class="form-control" id="savedSearchInput" placeholder="Search your saved scholarships by name or provider...">
+      </div>
+    </div>
+    <div class="col-md-4 text-md-end">
+      <span class="small fw-semibold text-muted-schono" id="savedCountLabel">0 saved scholarships</span>
+    </div>
+  </div>
+</section>
+
+<!-- Saved Scholarships Grid -->
+<section class="row g-3" id="savedScholarshipsGrid">
+  <!-- Rendered dynamically by scholarships.js -->
+</section>
+
+<!-- Empty State -->
+<div class="empty-state-box d-none mt-2" id="savedEmptyState">
+  <img src="{% static 'images/empty-saved.svg' %}" alt="No saved scholarships illustration" class="img-fluid mb-3" style="max-height: 150px;">
+  <h2 class="h5 fw-bold mb-1">No Saved Scholarships Yet</h2>
+  <p class="small text-muted-schono mb-3" id="savedEmptyMessage">Bookmark scholarships while searching or browsing recommendations to keep track of them here.</p>
+  <a href="{% url 'scholarship_search' %}" class="btn btn-schono-primary btn-sm">
+    <i class="bi bi-search"></i> Explore Scholarships
+  </a>
+</div>
+{% endblock %}
+
+{% block modals %}
+<!-- Confirm Remove Saved Scholarship Modal -->
+<div class="modal fade" id="confirmRemoveSavedModal" tabindex="-1" aria-labelledby="confirmRemoveSavedLabel" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered modal-sm">
+    <div class="modal-content border-0 shadow-lg" style="border-radius: 18px;">
+      <div class="modal-body p-4 text-center">
+        <div class="mx-auto mb-3 d-inline-flex align-items-center justify-content-center rounded-circle bg-danger bg-opacity-10 text-danger" style="width: 54px; height: 54px;">
+          <i class="bi bi-bookmark-x-fill fs-4"></i>
+        </div>
+        <h5 class="fw-bold mb-2" id="confirmRemoveSavedLabel">Remove Scholarship?</h5>
+        <p class="text-muted-schono small mb-4">Remove <strong id="removeScholarshipName">this scholarship</strong> from your saved list?</p>
+        <div class="d-grid gap-2">
+          <button type="button" class="btn btn-danger btn-sm fw-semibold" id="confirmRemoveSavedBtn">Yes, Remove</button>
+          <button type="button" class="btn btn-schono-ghost btn-sm" data-bs-dismiss="modal">Cancel</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'js/scholarships.js' %}"></script>
+{% endblock %}

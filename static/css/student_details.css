@@ -1,0 +1,200 @@
+/* ==========================================================================
+   SCHONO – Student Details & Certificate Verification Workflow Styles
+   ========================================================================== */
+
+.details-topbar {
+  background: rgba(255, 255, 255, 0.96);
+  border-bottom: 1px solid var(--schono-border);
+  padding: 0.85rem 1.5rem;
+  position: sticky;
+  top: 0;
+  z-index: 1020;
+}
+
+.stepper-wrap {
+  background: #FFFFFF;
+  border: 1px solid var(--schono-border);
+  border-radius: var(--schono-radius);
+  padding: 1.25rem 1.5rem;
+  box-shadow: var(--schono-shadow-xs);
+  margin-bottom: 1.5rem;
+}
+
+.stepper-track {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  overflow-x: auto;
+  padding-bottom: 4px;
+}
+
+.step-node {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  flex: 1;
+  min-width: 96px;
+  position: relative;
+  cursor: pointer;
+}
+.step-node-circle {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  border: 2px solid var(--schono-border-strong);
+  background: #FFFFFF;
+  color: var(--schono-text-muted);
+  font-weight: 700;
+  font-size: 0.9rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 0.45rem;
+  transition: var(--schono-transition);
+  z-index: 2;
+}
+.step-node-label {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--schono-text-muted);
+  line-height: 1.2;
+}
+.step-node.active .step-node-circle {
+  border-color: var(--schono-primary);
+  background: var(--schono-primary);
+  color: #FFFFFF;
+  box-shadow: 0 0 0 5px var(--schono-accent);
+}
+.step-node.active .step-node-label {
+  color: var(--schono-primary);
+}
+.step-node.completed .step-node-circle {
+  border-color: var(--schono-success);
+  background: var(--schono-success);
+  color: #FFFFFF;
+}
+.step-node.completed .step-node-label {
+  color: var(--schono-success);
+}
+
+.form-section-card {
+  background: #FFFFFF;
+  border: 1px solid var(--schono-border);
+  border-radius: var(--schono-radius-lg);
+  padding: 2rem;
+  box-shadow: var(--schono-shadow-sm);
+}
+.section-icon-header {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  padding-bottom: 1.15rem;
+  margin-bottom: 1.5rem;
+  border-bottom: 1px solid var(--schono-border);
+}
+.section-icon-header .icon-box {
+  width: 48px;
+  height: 48px;
+  border-radius: 14px;
+  background: var(--schono-accent);
+  color: var(--schono-primary);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.35rem;
+  flex-shrink: 0;
+}
+
+/* Document Upload Cards */
+.doc-upload-card {
+  background: var(--schono-bg);
+  border: 1.5px dashed var(--schono-border-strong);
+  border-radius: var(--schono-radius);
+  padding: 1.25rem;
+  transition: var(--schono-transition);
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+.doc-upload-card.status-valid {
+  border-style: solid;
+  border-color: #9DD4B8;
+  background: #F4FBF7;
+}
+.doc-upload-card.status-invalid {
+  border-style: solid;
+  border-color: #E3A0A9;
+  background: #FDF5F6;
+}
+.doc-upload-card.status-verifying {
+  border-style: solid;
+  border-color: var(--schono-secondary);
+  background: var(--schono-accent-soft);
+}
+.doc-preview-box {
+  margin-top: 0.85rem;
+  background: #FFFFFF;
+  border: 1px solid var(--schono-border);
+  border-radius: var(--schono-radius-sm);
+  padding: 0.65rem;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+.doc-preview-thumb {
+  width: 52px;
+  height: 52px;
+  border-radius: 8px;
+  background: var(--schono-accent-soft);
+  color: var(--schono-primary);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.4rem;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+.doc-preview-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.doc-file-meta {
+  min-width: 0;
+  flex: 1;
+}
+.doc-file-name {
+  font-size: 0.84rem;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.doc-file-size {
+  font-size: 0.76rem;
+  color: var(--schono-text-muted);
+}
+
+.form-step-pane {
+  display: none;
+  animation: fadeSlide 0.25s ease;
+}
+.form-step-pane.active {
+  display: block;
+}
+
+@keyframes fadeSlide {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@media (max-width: 767.98px) {
+  .form-section-card {
+    padding: 1.35rem 1.15rem;
+  }
+  .stepper-wrap {
+    padding: 1rem;
+  }
+}

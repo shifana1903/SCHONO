@@ -1,0 +1,133 @@
+{% extends "app_base.html" %}
+{% load static %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/scholarships.css' %}">
+{% endblock %}
+
+{% block app_content %}
+<div class="page-header">
+  <div>
+    <h1>Scholarship Search</h1>
+    <p>Discover Tamil Nadu, central government, and private CSR scholarship opportunities.</p>
+  </div>
+  <span class="schono-badge badge-primary-soft">
+    <i class="bi bi-database"></i> Sample Demonstration Data
+  </span>
+</div>
+
+<!-- Search & Filters Panel -->
+<section class="filter-panel mb-4">
+  <div class="row g-3 align-items-end">
+    <div class="col-lg-6">
+      <label for="schSearchInput" class="form-label">Search by Name, Provider, or Keyword</label>
+      <div class="search-hero-bar">
+        <i class="bi bi-search"></i>
+        <input type="search" class="form-control" id="schSearchInput" placeholder="e.g., Pudhumai Penn, Engineering, HDFC, Merit...">
+      </div>
+    </div>
+    <div class="col-sm-6 col-lg-3">
+      <label for="schCategoryFilter" class="form-label">Category</label>
+      <select class="form-select" id="schCategoryFilter">
+        <option value="">All Categories</option>
+        <option value="Merit & Women Empowerment">Merit &amp; Women Empowerment</option>
+        <option value="First Graduate">First Graduate</option>
+        <option value="Community & Welfare">Community &amp; Welfare</option>
+        <option value="Merit-cum-Means">Merit-cum-Means</option>
+        <option value="STEM & Women">STEM &amp; Women</option>
+        <option value="Need-Based CSR">Need-Based CSR</option>
+        <option value="Merit & Leadership">Merit &amp; Leadership</option>
+        <option value="Disability Support">Disability Support</option>
+      </select>
+    </div>
+    <div class="col-sm-6 col-lg-3">
+      <label for="schSortSelect" class="form-label">Sort Results</label>
+      <select class="form-select" id="schSortSelect">
+        <option value="deadline">Earliest Deadline</option>
+        <option value="amount">Highest Amount</option>
+        <option value="match">Highest Demo Match %</option>
+        <option value="name">Name (A–Z)</option>
+      </select>
+    </div>
+
+    <!-- Second Row of Filters -->
+    <div class="col-6 col-md-4 col-lg-2">
+      <label for="schStateFilter" class="form-label">State</label>
+      <select class="form-select" id="schStateFilter">
+        <option value="">All States</option>
+        <option value="Tamil Nadu">Tamil Nadu</option>
+        <option value="All India">All India</option>
+      </select>
+    </div>
+    <div class="col-6 col-md-4 col-lg-2">
+      <label for="schLevelFilter" class="form-label">Education Level</label>
+      <select class="form-select" id="schLevelFilter">
+        <option value="">All Levels</option>
+        <option value="Higher Secondary">Higher Secondary</option>
+        <option value="Diploma">Diploma</option>
+        <option value="ITI">ITI</option>
+        <option value="Undergraduate">Undergraduate</option>
+        <option value="Postgraduate">Postgraduate</option>
+      </select>
+    </div>
+    <div class="col-6 col-md-4 col-lg-2">
+      <label for="schIncomeFilter" class="form-label">Income Cap</label>
+      <select class="form-select" id="schIncomeFilter">
+        <option value="">Any Income Cap</option>
+        <option value="250000">≤ ₹2,50,000</option>
+        <option value="450000">≤ ₹4,50,000</option>
+        <option value="500000">≤ ₹5,00,000</option>
+        <option value="800000">≤ ₹8,00,000</option>
+        <option value="1500000">≤ ₹15,00,000</option>
+      </select>
+    </div>
+    <div class="col-6 col-md-4 col-lg-2">
+      <label for="schDeadlineFilter" class="form-label">Deadline</label>
+      <select class="form-select" id="schDeadlineFilter">
+        <option value="">Any Deadline</option>
+        <option value="30">Within 30 days</option>
+        <option value="60">Within 60 days</option>
+        <option value="90">Within 90 days</option>
+      </select>
+    </div>
+    <div class="col-12 col-md-8 col-lg-4 d-flex flex-wrap align-items-center justify-content-lg-end gap-3 pt-lg-3">
+      <div class="form-check form-switch mb-0">
+        <input class="form-check-input" type="checkbox" id="filterGovt" checked>
+        <label class="form-check-label small fw-semibold" for="filterGovt">Government</label>
+      </div>
+      <div class="form-check form-switch mb-0">
+        <input class="form-check-input" type="checkbox" id="filterPrivate" checked>
+        <label class="form-check-label small fw-semibold" for="filterPrivate">Private</label>
+      </div>
+      <button type="button" class="btn btn-schono-ghost btn-sm" id="resetFiltersBtn">
+        <i class="bi bi-arrow-counterclockwise"></i> Reset
+      </button>
+    </div>
+  </div>
+
+  <!-- Active Filter Chips & Result Count -->
+  <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mt-3 pt-3 border-top" style="border-color: var(--schono-border) !important;">
+    <div class="d-flex flex-wrap align-items-center gap-2" id="activeFilterChips"></div>
+    <div class="small fw-semibold text-muted-schono" id="searchResultsCount">Showing 0 scholarships</div>
+  </div>
+</section>
+
+<!-- Scholarship Cards Grid -->
+<section class="row g-3" id="scholarshipSearchGrid">
+  <!-- Rendered dynamically by scholarships.js -->
+</section>
+
+<!-- Empty Search State -->
+<div class="empty-state-box d-none mt-3" id="searchEmptyState">
+  <i class="bi bi-search fs-1 text-secondary-schono mb-2 d-inline-block"></i>
+  <h2 class="h5 fw-bold mb-1">No Matching Scholarships Found</h2>
+  <p class="small text-muted-schono mb-3">Try broadening your search keyword, enabling Government/Private filters, or resetting all filters.</p>
+  <button type="button" class="btn btn-schono-primary btn-sm" id="emptyResetBtn">
+    <i class="bi bi-arrow-counterclockwise"></i> Reset Filters
+  </button>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'js/scholarships.js' %}"></script>
+{% endblock %}

@@ -1,0 +1,182 @@
+/* ==========================================================================
+   SCHONO – Notifications & Application Tracking Styles
+   ========================================================================== */
+
+.nt-tabs {
+  display: inline-flex;
+  background: #FFFFFF;
+  border: 1px solid var(--schono-border);
+  border-radius: var(--schono-radius-sm);
+  padding: 4px;
+  gap: 4px;
+  box-shadow: var(--schono-shadow-xs);
+}
+.nt-tab-btn {
+  border: none;
+  background: transparent;
+  color: var(--schono-text-muted);
+  font-weight: 600;
+  font-size: 0.9rem;
+  padding: 0.55rem 1.2rem;
+  border-radius: 8px;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  cursor: pointer;
+  transition: var(--schono-transition);
+}
+.nt-tab-btn:hover {
+  color: var(--schono-primary);
+  background: var(--schono-accent-soft);
+}
+.nt-tab-btn.active {
+  background: var(--schono-primary);
+  color: #FFFFFF;
+}
+
+.notif-filter-pill {
+  border: 1px solid var(--schono-border);
+  background: #FFFFFF;
+  color: var(--schono-text-muted);
+  font-size: 0.82rem;
+  font-weight: 600;
+  padding: 0.38rem 0.85rem;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: var(--schono-transition);
+}
+.notif-filter-pill:hover {
+  border-color: var(--schono-secondary);
+  color: var(--schono-primary);
+}
+.notif-filter-pill.active {
+  background: var(--schono-primary);
+  border-color: var(--schono-primary);
+  color: #FFFFFF;
+}
+
+.notif-card {
+  background: #FFFFFF;
+  border: 1px solid var(--schono-border);
+  border-radius: var(--schono-radius);
+  padding: 1.15rem 1.25rem;
+  display: flex;
+  align-items: flex-start;
+  gap: 1rem;
+  transition: var(--schono-transition);
+}
+.notif-card.unread {
+  border-left: 4px solid var(--schono-primary);
+  background: #FFFDFE;
+}
+.notif-card:hover {
+  box-shadow: var(--schono-shadow-xs);
+  border-color: var(--schono-secondary);
+}
+.notif-type-icon {
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  background: var(--schono-accent);
+  color: var(--schono-primary);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.2rem;
+  flex-shrink: 0;
+}
+.notif-type-icon.deadline { background: var(--schono-warning-bg); color: var(--schono-warning); }
+.notif-type-icon.verification { background: var(--schono-success-bg); color: var(--schono-success); }
+.notif-type-icon.eligibility { background: var(--schono-info-bg); color: var(--schono-info); }
+.notif-type-icon.reminder { background: #F8ECEF; color: var(--schono-secondary-dark); }
+
+/* Application Tracking Table */
+.tracking-kpi {
+  background: #FFFFFF;
+  border: 1px solid var(--schono-border);
+  border-radius: var(--schono-radius-sm);
+  padding: 0.9rem 1rem;
+  text-align: center;
+  cursor: pointer;
+  transition: var(--schono-transition);
+}
+.tracking-kpi:hover,
+.tracking-kpi.active {
+  border-color: var(--schono-primary);
+  background: var(--schono-accent-soft);
+}
+.tracking-kpi .num {
+  font-size: 1.35rem;
+  font-weight: 800;
+  color: var(--schono-primary);
+  line-height: 1.1;
+}
+.tracking-kpi .lbl {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--schono-text-muted);
+}
+
+.tracking-table thead th {
+  background: var(--schono-accent-soft);
+  color: var(--schono-primary-dark);
+  font-size: 0.78rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  border-bottom: 1px solid var(--schono-border);
+  padding: 0.85rem 1rem;
+  white-space: nowrap;
+}
+.tracking-table tbody td {
+  padding: 0.95rem 1rem;
+  vertical-align: middle;
+  border-bottom: 1px solid var(--schono-accent-soft);
+  font-size: 0.9rem;
+}
+.tracking-table tbody tr:hover {
+  background: #FFFCF7;
+}
+.tracking-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.status-timeline {
+  display: flex;
+  justify-content: space-between;
+  position: relative;
+  margin: 1rem 0 0.5rem;
+  gap: 0.25rem;
+}
+.status-step {
+  flex: 1;
+  text-align: center;
+  font-size: 0.75rem;
+  color: var(--schono-text-muted);
+}
+.status-step-dot {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: #EAE2E4;
+  color: #6B6262;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.7rem;
+  font-weight: 700;
+  margin-bottom: 0.3rem;
+}
+.status-step.done .status-step-dot {
+  background: var(--schono-success);
+  color: #FFFFFF;
+}
+.status-step.current .status-step-dot {
+  background: var(--schono-primary);
+  color: #FFFFFF;
+  box-shadow: 0 0 0 4px var(--schono-accent);
+}
+.status-step.rejected .status-step-dot {
+  background: var(--schono-danger);
+  color: #FFFFFF;
+}

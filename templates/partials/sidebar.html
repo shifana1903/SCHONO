@@ -1,0 +1,64 @@
+{% load static %}
+<aside class="app-sidebar" id="appSidebar" aria-label="Student portal navigation">
+  <div class="sidebar-header">
+    <a href="{% url 'home' %}" class="schono-brand" aria-label="SCHONO Home">
+      <img src="{% static 'images/schono-logo.jpeg' %}" alt="SCHONO — Your Scholarship Guide">
+    </a>
+    <button type="button" class="btn-icon-circle d-lg-none" id="sidebarCloseBtn" aria-label="Close navigation menu">
+      <i class="bi bi-x-lg"></i>
+    </button>
+  </div>
+
+  <nav class="sidebar-nav">
+    <div class="sidebar-section-label">Overview</div>
+    <a href="{% url 'dashboard' %}" class="sidebar-link {% if active_nav == 'dashboard' %}active{% endif %}">
+      <i class="bi bi-grid-1x2-fill"></i>
+      <span>Dashboard</span>
+    </a>
+    <a href="{% url 'profile' %}" class="sidebar-link {% if active_nav == 'profile' %}active{% endif %}">
+      <i class="bi bi-person-circle"></i>
+      <span>My Profile</span>
+    </a>
+
+    <div class="sidebar-section-label">Discover</div>
+    <a href="{% url 'scholarship_search' %}" class="sidebar-link {% if active_nav == 'scholarship_search' %}active{% endif %}">
+      <i class="bi bi-search"></i>
+      <span>Scholarship Search</span>
+    </a>
+    <a href="{% url 'recommendations' %}" class="sidebar-link {% if active_nav == 'recommendations' %}active{% endif %}">
+      <i class="bi bi-stars"></i>
+      <span>AI Recommendations</span>
+      <span class="sidebar-badge">Top</span>
+    </a>
+    <a href="{% url 'saved_scholarships' %}" class="sidebar-link {% if active_nav == 'saved_scholarships' %}active{% endif %}">
+      <i class="bi bi-bookmark-heart-fill"></i>
+      <span>Saved Scholarships</span>
+      <span class="sidebar-badge" id="sidebarSavedCount">0</span>
+    </a>
+
+    <div class="sidebar-section-label">Updates &amp; Progress</div>
+    <a href="{% url 'notifications' %}" class="sidebar-link {% if active_nav == 'notifications' %}active{% endif %}">
+      <i class="bi bi-bell-fill"></i>
+      <span>Notifications</span>
+      <span class="sidebar-badge" id="sidebarNotifCount">0</span>
+    </a>
+    <a href="{% url 'application_tracking' %}" class="sidebar-link {% if active_nav == 'tracking' %}active{% endif %}">
+      <i class="bi bi-kanban-fill"></i>
+      <span>Application Tracking</span>
+    </a>
+  </nav>
+
+  <div class="sidebar-footer">
+    <div class="sidebar-student-mini">
+      <div class="avatar-initials js-student-avatar">AK</div>
+      <div class="min-w-0 flex-grow-1">
+        <div class="fw-semibold small text-truncate js-student-name">Ananya Krishnan</div>
+        <div class="text-muted-schono text-truncate" style="font-size: 0.75rem;" id="sidebarStudentCourse">B.E. Computer Science</div>
+      </div>
+    </div>
+    <button type="button" class="sidebar-link sidebar-logout w-100 border-0 bg-transparent text-start" data-bs-toggle="modal" data-bs-target="#schonoLogoutModal">
+      <i class="bi bi-box-arrow-right"></i>
+      <span>Logout</span>
+    </button>
+  </div>
+</aside>

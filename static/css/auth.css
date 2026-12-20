@@ -1,0 +1,147 @@
+/* ==========================================================================
+   SCHONO – Authentication Page (Login / Sign Up / Forgot Password)
+   ========================================================================== */
+
+.auth-page {
+  min-height: 100vh;
+  background:
+    radial-gradient(circle at 15% 20%, rgba(244, 221, 225, 0.6) 0%, transparent 45%),
+    var(--schono-bg);
+  display: flex;
+  flex-direction: column;
+}
+
+.auth-topbar {
+  padding: 1rem 1.5rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.auth-wrapper {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1.5rem 1rem 3rem;
+}
+
+.auth-card {
+  width: 100%;
+  max-width: 980px;
+  background: #FFFFFF;
+  border: 1px solid var(--schono-border);
+  border-radius: var(--schono-radius-lg);
+  box-shadow: var(--schono-shadow-lg);
+  overflow: hidden;
+  display: grid;
+  grid-template-columns: 1fr 1.12fr;
+}
+
+.auth-visual-panel {
+  background: linear-gradient(155deg, var(--schono-primary) 0%, #8C3B4E 100%);
+  color: #FFFFFF;
+  padding: 2.75rem 2.25rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  position: relative;
+  overflow: hidden;
+}
+.auth-visual-panel h2 {
+  color: #FFFFFF;
+  font-size: 1.7rem;
+  line-height: 1.25;
+}
+.auth-visual-panel p {
+  color: rgba(255, 255, 255, 0.86);
+  font-size: 0.94rem;
+}
+.auth-benefit-list {
+  list-style: none;
+  padding: 0;
+  margin: 1.25rem 0 0;
+  display: grid;
+  gap: 0.65rem;
+}
+.auth-benefit-list li {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  font-size: 0.88rem;
+  color: #FFFAF0;
+}
+.auth-benefit-list i {
+  color: var(--schono-accent);
+  font-size: 1rem;
+}
+
+.auth-form-panel {
+  padding: 2.5rem 2.75rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.auth-switcher {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  background: var(--schono-bg);
+  border: 1px solid var(--schono-border);
+  border-radius: var(--schono-radius-sm);
+  padding: 4px;
+  margin-bottom: 1.65rem;
+}
+.auth-switch-btn {
+  border: none;
+  background: transparent;
+  padding: 0.58rem 0.75rem;
+  border-radius: 8px;
+  font-weight: 600;
+  font-size: 0.9rem;
+  color: var(--schono-text-muted);
+  transition: var(--schono-transition);
+  cursor: pointer;
+}
+.auth-switch-btn.active {
+  background: var(--schono-primary);
+  color: #FFFFFF;
+  box-shadow: var(--schono-shadow-xs);
+}
+
+.password-field-wrap {
+  position: relative;
+}
+.password-field-wrap .form-control {
+  padding-right: 2.75rem;
+}
+.password-toggle-btn {
+  position: absolute;
+  top: 50%;
+  right: 10px;
+  transform: translateY(-50%);
+  border: none;
+  background: transparent;
+  color: var(--schono-text-muted);
+  padding: 0.25rem;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.password-toggle-btn:hover {
+  color: var(--schono-primary);
+}
+
+@media (max-width: 860px) {
+  .auth-card {
+    grid-template-columns: 1fr;
+    max-width: 520px;
+  }
+  .auth-visual-panel {
+    display: none;
+  }
+  .auth-form-panel {
+    padding: 2rem 1.5rem;
+  }
+}
