@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% load static %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/student_details.css' %}">{% endblock %}
+{% block body %}
+<main class="container py-4" style="max-width: 820px;">
+  <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-4">
+    <div><h1 class="h3 fw-bold mb-1">Review Document</h1><p class="text-muted-schono small mb-0">{{ document.get_document_type_display }} - {{ document.student_profile.full_name }}</p></div>
+    <a href="{% url 'documents:admin_document_review_list' %}" class="btn btn-schono-outline btn-sm"><i class="bi bi-arrow-left"></i> Review Queue</a>
+  </div>
+  <div class="form-section-card p-4">
+    <p class="small text-muted-schono">File: <strong>{{ document.original_filename }}</strong> &bull; Uploaded: {{ document.uploaded_at|date:"d M Y, H:i" }}</p>
+    {% if form.errors %}<div class="alert alert-danger">{{ form.errors }}</div>{% endif %}
+    <form method="post">
+      {% csrf_token %}
+      <div class="mb-3"><label class="form-label">Verification status</label>{{ form.verification_status }}</div>
+      <div class="mb-3"><label class="form-label">Admin remarks</label>{{ form.admin_remarks }}<div class="form-text">Rejection requires a clear reason. Remarks are visible to the student.</div></div>
+      <button type="submit" class="btn btn-schono-primary"><i class="bi bi-check2-circle"></i> Save Review</button>
+    </form>
+  </div>
+</main>
+{% endblock %}

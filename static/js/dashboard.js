@@ -8,7 +8,7 @@
   /* ---- PAGE 4: Student Dashboard ---- */
   function initDashboard() {
     const recGrid = document.getElementById("dashboardRecommendedGrid");
-    if (!recGrid) return;
+    if (!recGrid || recGrid.dataset.serverRendered === '1' || recGrid.querySelector('.scholarship-card')) return;
 
     const S = window.SCHONO;
     const profile = S.getProfile();
@@ -18,14 +18,15 @@
     const notifications = S.getNotifications();
 
     // Stats Cards
-    document.getElementById("statMatchingCount").textContent = String(S.SCHOLARSHIPS.length);
-    document.getElementById("statSavedCount").textContent = String(savedIds.length);
+    const srv = window.SCHONO_DASHBOARD || null;
+    document.getElementById("statMatchingCount").textContent = String(srv ? srv.scholarshipCount : S.SCHOLARSHIPS.length);
+    document.getElementById("statSavedCount").textContent = String(srv ? srv.savedCount : savedIds.length);
     const soonCount = S.SCHOLARSHIPS.filter(function (sch) {
       const d = S.daysUntil(sch.deadline);
       return d !== null && d >= 0 && d <= 60;
     }).length;
-    document.getElementById("statDeadlineCount").textContent = String(soonCount);
-    document.getElementById("statActiveApps").textContent = String(apps.length);
+    document.getElementById("statDeadlineCount").textContent = String(srv && typeof srv.upcomingDeadlineCount === 'number' ? srv.upcomingDeadlineCount : soonCount);
+    document.getElementById("statActiveApps").textContent = String(srv ? srv.applicationCount : apps.length);
 
     // Profile Summary Readiness
     const checkFields = [

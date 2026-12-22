@@ -49,14 +49,14 @@
     <!-- Student Profile Menu -->
     <div class="dropdown">
       <button type="button" class="btn p-0 border-0 bg-transparent d-inline-flex align-items-center gap-2" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Student profile menu">
-        <div class="avatar-initials js-student-avatar" style="width: 40px; height: 40px;">AK</div>
-        <span class="d-none d-md-inline fw-semibold small text-dark js-student-first-name">Ananya</span>
+        <div class="avatar-initials js-student-avatar" style="width: 40px; height: 40px;">{% if request.user.is_authenticated %}{{ request.user.first_name|default:request.user.username|slice:":1"|upper }}{{ request.user.last_name|slice:":1"|upper }}{% else %}S{% endif %}</div>
+        <span class="d-none d-md-inline fw-semibold small text-dark js-student-first-name">{% if request.user.is_authenticated %}{{ request.user.first_name|default:request.user.username }}{% else %}Student{% endif %}</span>
         <i class="bi bi-chevron-down small text-muted-schono d-none d-md-inline"></i>
       </button>
       <ul class="dropdown-menu dropdown-menu-end dropdown-menu-schono">
         <li class="px-3 py-2 border-bottom mb-1">
-          <div class="fw-bold small js-student-name">Ananya Krishnan</div>
-          <div class="text-muted-schono text-truncate" style="font-size: 0.78rem;" id="topbarStudentEmail">ananya.krishnan@example.edu</div>
+          <div class="fw-bold small js-student-name">{% if request.user.is_authenticated %}{{ request.user.get_full_name|default:request.user.username }}{% else %}Student{% endif %}</div>
+          <div class="text-muted-schono text-truncate" style="font-size: 0.78rem;" id="topbarStudentEmail">{% if request.user.is_authenticated %}{{ request.user.email }}{% endif %}</div>
         </li>
         <li><a class="dropdown-item" href="{% url 'profile' %}"><i class="bi bi-person"></i> My Profile</a></li>
         <li><a class="dropdown-item" href="{% url 'student_details' %}"><i class="bi bi-file-earmark-check"></i> Update Details &amp; Docs</a></li>

@@ -35,11 +35,11 @@
       <input type="file" id="profileImageInput" accept="image/*" class="d-none">
     </div>
     <div class="flex-grow-1 min-w-0">
-      <h2 class="h3 fw-bold text-white mb-1" id="profileHeroName">Ananya Krishnan</h2>
-      <div class="opacity-75 mb-2" id="profileHeroSubtitle">B.E. Computer Science &bull; PSG College of Technology (Demo)</div>
+      <h2 class="h3 fw-bold text-white mb-1" id="profileHeroName">{{ profile.full_name|default:request.user.get_full_name|default:request.user.username }}</h2>
+      <div class="opacity-75 mb-2" id="profileHeroSubtitle">{{ profile.course|default:"Course not set" }}{% if profile.college_name %} &bull; {{ profile.college_name }}{% endif %}</div>
       <div class="d-flex flex-wrap gap-2">
         <span class="badge bg-white text-primary-schono rounded-pill px-3 py-1 fw-semibold">
-          <i class="bi bi-geo-alt-fill me-1"></i> <span id="profileHeroLocation">Coimbatore, Tamil Nadu</span>
+          <i class="bi bi-geo-alt-fill me-1"></i> <span id="profileHeroLocation">{% if profile.district %}{{ profile.district }}, {% endif %}{{ profile.state|default:"Tamil Nadu" }}</span>
         </span>
         <span class="badge bg-white bg-opacity-25 text-white rounded-pill px-3 py-1 fw-semibold">
           <i class="bi bi-patch-check-fill me-1"></i> <span id="profileHeroDocsBadge">Docs Verified (Demo)</span>
@@ -58,7 +58,9 @@
 </div>
 
 <!-- Editable Profile Form -->
-<form id="profileForm" novalidate>
+<form id="profileForm" method="post" action="{% url 'profile' %}" novalidate>
+  {% csrf_token %}
+  {% if form.errors %}<div class="alert alert-danger mb-3">Please correct the errors below.</div>{% endif %}
   <div class="row g-4">
     <!-- Personal Information -->
     <div class="col-lg-6">
@@ -67,15 +69,15 @@
         <div class="row g-3">
           <div class="col-sm-6">
             <label for="pfFullName" class="form-label">Full Name</label>
-            <input type="text" class="form-control js-profile-field" id="pfFullName" disabled required>
+            <input type="text" class="form-control js-profile-field" id="pfFullName" name="full_name" value="{{ profile.full_name|default:'' }}" disabled required>
           </div>
           <div class="col-sm-6">
             <label for="pfDob" class="form-label">Date of Birth</label>
-            <input type="date" class="form-control js-profile-field" id="pfDob" disabled>
+            <input type="date" class="form-control js-profile-field" id="pfDob" name="date_of_birth" value="{{ profile.date_of_birth|date:'Y-m-d' }}" disabled>
           </div>
           <div class="col-sm-6">
             <label for="pfGender" class="form-label">Gender</label>
-            <select class="form-select js-profile-field" id="pfGender" disabled>
+            <select class="form-select js-profile-field" id="pfGender" name="gender" data-selected="{{ profile.gender|default:'' }}" disabled>
               <option value="Female">Female</option>
               <option value="Male">Male</option>
               <option value="Non-binary">Non-binary</option>
@@ -84,23 +86,23 @@
           </div>
           <div class="col-sm-6">
             <label for="pfMobile" class="form-label">Mobile Number</label>
-            <input type="tel" class="form-control js-profile-field" id="pfMobile" disabled>
+            <input type="tel" class="form-control js-profile-field" id="pfMobile" name="phone_number" value="{{ profile.phone_number|default:'' }}" disabled>
           </div>
           <div class="col-12">
             <label for="pfEmail" class="form-label">Email Address</label>
-            <input type="email" class="form-control js-profile-field" id="pfEmail" disabled required>
+            <input type="email" class="form-control js-profile-field" id="pfEmail" name="email" value="{{ profile.email|default:request.user.email }}" disabled required>
           </div>
           <div class="col-12">
             <label for="pfAddress" class="form-label">Address</label>
-            <input type="text" class="form-control js-profile-field" id="pfAddress" disabled>
+            <input type="text" class="form-control js-profile-field" id="pfAddress" name="address" value="{{ profile.address|default:'' }}" disabled>
           </div>
           <div class="col-sm-6">
             <label for="pfDistrict" class="form-label">District</label>
-            <input type="text" class="form-control js-profile-field" id="pfDistrict" disabled>
+            <input type="text" class="form-control js-profile-field" id="pfDistrict" name="district" value="{{ profile.district|default:'' }}" disabled>
           </div>
           <div class="col-sm-6">
             <label for="pfState" class="form-label">State</label>
-            <select class="form-select js-profile-field" id="pfState" disabled>
+            <select class="form-select js-profile-field" id="pfState" name="state" data-selected="{{ profile.state|default:'Tamil Nadu' }}" disabled>
               <option value="Tamil Nadu">Tamil Nadu</option>
               <option value="Kerala">Kerala</option>
               <option value="Karnataka">Karnataka</option>
@@ -109,6 +111,10 @@
               <option value="Maharashtra">Maharashtra</option>
               <option value="Other">Other</option>
             </select>
+          </div>
+          <div class="col-sm-6">
+            <label for="pfPinCode" class="form-label">PIN Code</label>
+            <input type="text" class="form-control js-profile-field" id="pfPinCode" name="pin_code" value="{{ profile.pin_code|default:'' }}" disabled>
           </div>
         </div>
       </section>
@@ -121,15 +127,15 @@
         <div class="row g-3">
           <div class="col-12">
             <label for="pfInstitution" class="form-label">Institution Name</label>
-            <input type="text" class="form-control js-profile-field" id="pfInstitution" disabled>
+            <input type="text" class="form-control js-profile-field" id="pfInstitution" name="college_name" value="{{ profile.college_name|default:'' }}" disabled>
           </div>
           <div class="col-sm-6">
             <label for="pfCourse" class="form-label">Course</label>
-            <input type="text" class="form-control js-profile-field" id="pfCourse" disabled>
+            <input type="text" class="form-control js-profile-field" id="pfCourse" name="course" value="{{ profile.course|default:'' }}" disabled>
           </div>
           <div class="col-sm-6">
             <label for="pfEducationLevel" class="form-label">Education Level</label>
-            <select class="form-select js-profile-field" id="pfEducationLevel" disabled>
+            <select class="form-select js-profile-field" id="pfEducationLevel" name="education_level" data-selected="{{ profile.education_level|default:'' }}" disabled>
               <option value="Higher Secondary">Higher Secondary</option>
               <option value="Diploma">Diploma</option>
               <option value="Undergraduate">Undergraduate</option>
@@ -138,11 +144,11 @@
           </div>
           <div class="col-sm-6">
             <label for="pfDepartment" class="form-label">Department</label>
-            <input type="text" class="form-control js-profile-field" id="pfDepartment" disabled>
+            <input type="text" class="form-control js-profile-field" id="pfDepartment" name="department" value="{{ profile.department|default:'' }}" disabled>
           </div>
           <div class="col-sm-6">
             <label for="pfAcademicYear" class="form-label">Current Academic Year</label>
-            <select class="form-select js-profile-field" id="pfAcademicYear" disabled>
+            <select class="form-select js-profile-field" id="pfAcademicYear" name="current_academic_year" data-selected="{{ profile.current_academic_year|default:'' }}" disabled>
               <option value="1st Year">1st Year</option>
               <option value="2nd Year">2nd Year</option>
               <option value="3rd Year">3rd Year</option>
@@ -152,11 +158,30 @@
           </div>
           <div class="col-sm-4">
             <label for="pfPercentage" class="form-label">Score (%)</label>
-            <input type="number" class="form-control js-profile-field" id="pfPercentage" min="0" max="100" step="0.1" disabled>
+            <input type="number" class="form-control js-profile-field" id="pfPercentage" name="percentage" value="{{ profile.percentage|default_if_none:'' }}" min="0" max="100" step="0.01" disabled>
           </div>
-          <div class="col-sm-8">
-            <label for="pfSchoolInfo" class="form-label">School Information</label>
-            <input type="text" class="form-control js-profile-field" id="pfSchoolInfo" disabled>
+          <div class="col-sm-4">
+            <label for="pfCgpa" class="form-label">CGPA</label>
+            <input type="number" class="form-control js-profile-field" id="pfCgpa" name="cgpa" value="{{ profile.cgpa|default_if_none:'' }}" min="0" max="10" step="0.01" disabled>
+          </div>
+          <div class="col-sm-4">
+            <label for="pfAdmissionYear" class="form-label">Admission Year</label>
+            <input type="number" class="form-control js-profile-field" id="pfAdmissionYear" name="admission_year" value="{{ profile.admission_year|default_if_none:'' }}" min="1990" max="2100" disabled>
+          </div>
+          <div class="col-sm-4">
+            <label for="pfCollegeType" class="form-label">College Type</label>
+            <select class="form-select js-profile-field" id="pfCollegeType" name="college_type" data-selected="{{ profile.college_type|default:'' }}" disabled>
+              <option value="">Select</option>
+              <option value="Government">Government</option>
+              <option value="Government Aided">Government Aided</option>
+              <option value="Private">Private</option>
+              <option value="Autonomous">Autonomous</option>
+              <option value="Other">Other</option>
+            </select>
+          </div>
+          <div class="col-sm-12">
+            <label for="pfSchoolInfo" class="form-label">Previous Qualification / School Info</label>
+            <input type="text" class="form-control js-profile-field" id="pfSchoolInfo" name="previous_academic_qualification" value="{{ profile.previous_academic_qualification|default:'' }}" disabled>
           </div>
         </div>
       </section>
@@ -169,15 +194,15 @@
         <div class="row g-3">
           <div class="col-sm-6">
             <label for="pfAnnualIncome" class="form-label">Annual Family Income (₹)</label>
-            <input type="number" class="form-control js-profile-field" id="pfAnnualIncome" min="0" step="1000" disabled>
+            <input type="number" class="form-control js-profile-field" id="pfAnnualIncome" name="annual_family_income" value="{{ profile.annual_family_income|default_if_none:'' }}" min="0" step="1000" disabled>
           </div>
           <div class="col-sm-6">
             <label for="pfParentOccupation" class="form-label">Parent / Guardian Occupation</label>
-            <input type="text" class="form-control js-profile-field" id="pfParentOccupation" disabled>
+            <input type="text" class="form-control js-profile-field" id="pfParentOccupation" name="parent_guardian_occupation" value="{{ profile.parent_guardian_occupation|default:'' }}" disabled>
           </div>
           <div class="col-12">
             <label for="pfIncomeCategory" class="form-label">Income Category</label>
-            <select class="form-select js-profile-field" id="pfIncomeCategory" disabled>
+            <select class="form-select js-profile-field" id="pfIncomeCategory" name="income_category" data-selected="{{ profile.income_category|default:'' }}" disabled>
               <option value="Below ₹1,00,000">Below ₹1,00,000</option>
               <option value="Below ₹2,50,000 (EWS/Priority)">Below ₹2,50,000 (EWS / Priority)</option>
               <option value="₹2,50,001 – ₹5,00,000">₹2,50,001 – ₹5,00,000</option>
@@ -187,7 +212,7 @@
           </div>
           <div class="col-sm-6">
             <label for="pfCommunity" class="form-label">Community / Category</label>
-            <select class="form-select js-profile-field" id="pfCommunity" disabled>
+            <select class="form-select js-profile-field" id="pfCommunity" name="community_category" data-selected="{{ profile.community_category|default:'' }}" disabled>
               <option value="OC">OC / General</option>
               <option value="BC">BC</option>
               <option value="MBC">MBC / DNC</option>
@@ -198,16 +223,18 @@
             </select>
           </div>
           <div class="col-sm-6">
-            <label for="pfDisability" class="form-label">Disability Status</label>
-            <select class="form-select js-profile-field" id="pfDisability" disabled>
-              <option value="No">No</option>
-              <option value="Yes">Yes (40% or above)</option>
-              <option value="Prefer not to say">Prefer not to say</option>
+            <label for="pfSchoolBackground" class="form-label">School Background</label>
+            <select class="form-select js-profile-field" id="pfSchoolBackground" name="school_background" data-selected="{{ profile.school_background|default:'' }}" disabled>
+              <option value="">Select</option>
+              <option value="Government">Government</option>
+              <option value="Government Aided">Government Aided</option>
+              <option value="Private">Private</option>
+              <option value="Other">Other</option>
             </select>
           </div>
           <div class="col-12">
             <label for="pfOtherInfo" class="form-label">Additional Notes</label>
-            <textarea class="form-control js-profile-field" id="pfOtherInfo" rows="2" disabled></textarea>
+            <textarea class="form-control js-profile-field" id="pfOtherInfo" name="other_eligibility_info" rows="2" disabled>{{ profile.other_eligibility_info|default:'' }}</textarea>
           </div>
         </div>
       </section>
@@ -237,4 +264,27 @@
 
 {% block extra_js %}
 <script src="{% static 'js/dashboard.js' %}"></script>
+<script>
+  document.addEventListener('DOMContentLoaded', function () {
+    // Apply server-selected values for selects.
+    document.querySelectorAll('select[data-selected]').forEach(function (el) {
+      var val = el.getAttribute('data-selected');
+      if (val !== null && val !== '') el.value = val;
+    });
+    // Simple edit toggle (works with server POST save).
+    var editBtn = document.getElementById('editProfileBtn');
+    var cancelBtn = document.getElementById('cancelEditProfileBtn');
+    var saveBtn = document.getElementById('saveProfileBtn');
+    var banner = document.getElementById('editModeBanner');
+    function setEdit(on) {
+      document.querySelectorAll('.js-profile-field').forEach(function (el) { el.disabled = !on; });
+      if (editBtn) editBtn.classList.toggle('d-none', on);
+      if (cancelBtn) cancelBtn.classList.toggle('d-none', !on);
+      if (saveBtn) saveBtn.classList.toggle('d-none', !on);
+      if (banner) banner.classList.toggle('d-none', !on);
+    }
+    if (editBtn) editBtn.addEventListener('click', function () { setEdit(true); });
+    if (cancelBtn) cancelBtn.addEventListener('click', function () { window.location.reload(); });
+  });
+</script>
 {% endblock %}

@@ -1,5 +1,5 @@
 /* ==========================================================================
-   SCHONO – Student Details Multi-Step Form & Simulated Certificate Verification
+   SCHONO – Student Details Multi-Step Form & Certificate Verification
    ========================================================================== */
 
 (function () {
@@ -9,8 +9,8 @@
   const ALLOWED_EXTENSIONS = ["pdf", "jpg", "jpeg", "png"];
   const MAX_SIZE_BYTES = 5 * 1024 * 1024; // 5 MB
   const DOC_KEYS = ["income", "community", "academic", "other"];
-
-  const previewUrls = {};
+  const SERVER_DOC_STATUSES = {};
+  const SERVER_DOC_LABELS = {};
 
   document.addEventListener("DOMContentLoaded", function () {
     const form = document.getElementById("studentDetailsForm");
@@ -28,7 +28,20 @@
     const summaryIcon = document.getElementById("verificationSummaryIcon");
     const summaryText = document.getElementById("verificationSummaryText");
 
-    let docsState = window.SCHONO.getDocuments();
+    docGrid.querySelectorAll("[data-doc-key]").forEach(function (card) {
+      const key = card.getAttribute("data-doc-key");
+      const badge = card.querySelector(".schono-badge");
+      SERVER_DOC_LABELS[key] = card.querySelector(".fw-bold") ? card.querySelector(".fw-bold").textContent.trim() : key;
+      SERVER_DOC_STATUSES[key] = badge ? badge.textContent.trim() : "";
+    });
+
+    function serverDocStatus(key) {
+      const text = (SERVER_DOC_STATUSES[key] || "").toLowerCase();
+      if (text.indexOf("approved") >= 0) return "valid";
+      if (text.indexOf("rejected") >= 0) return "invalid";
+      if (text.indexOf("pending") >= 0 || text.indexOf("upload") >= 0) return "pending";
+      return "pending";
+    }
 
     /* ---- Pre-populate form fields from localStorage demo profile ---- */
     const fieldMap = {
@@ -40,12 +53,17 @@
       sdAddress: "address",
       sdDistrict: "district",
       sdState: "state",
+      sdPinCode: "pinCode",
       sdInstitution: "institution",
+      sdCollegeType: "collegeType",
       sdEducationLevel: "educationLevel",
       sdCourse: "course",
       sdDepartment: "department",
       sdAcademicYear: "academicYear",
+      sdAdmissionYear: "admissionYear",
       sdPercentage: "percentage",
+      sdCgpa: "cgpa",
+      sdSchoolBackground: "schoolBackground",
       sdSchoolInfo: "schoolInfo",
       sdAnnualIncome: "annualIncome",
       sdParentOccupation: "parentOccupation",
@@ -55,12 +73,22 @@
       sdOtherInfo: "otherInfo"
     };
 
+    function applySelectedOptions() {
+      document.querySelectorAll("select[data-selected]").forEach(function (el) {
+        const val = el.getAttribute("data-selected");
+        if (val) el.value = val;
+      });
+    }
+
     function populateForm() {
+      // Server-rendered values take precedence (Phase 3). Only use localStorage draft
+      // when the server did not provide a value.
+      applySelectedOptions();
       const profile = window.SCHONO.getProfile();
       Object.keys(fieldMap).forEach(function (id) {
         const el = document.getElementById(id);
         const key = fieldMap[id];
-        if (el && profile[key] !== undefined && profile[key] !== null) {
+        if (el && (el.value === "" || el.value === null) && profile[key] !== undefined && profile[key] !== null && profile[key] !== "") {
           el.value = profile[key];
         }
       });
@@ -77,7 +105,8 @@
 
     /* ---- Step Navigation & Validation ---- */
     function validateCurrentStep() {
-      if (currentStep === 5) return checkRequiredDocsValid();
+      // Step 5 documents are uploaded via separate server-side forms; do not block profile save.
+      if (currentStep === 5) return true;
       const pane = form.querySelector('.form-step-pane[data-step-pane="' + currentStep + '"]');
       if (!pane) return true;
       let valid = true;
@@ -91,6 +120,30 @@
       });
       if (!valid) {
         window.SCHONO.showToast("Please complete all required fields in this step.", "warning");
+      }
+      return valid;
+    }
+
+    function validateAllProfileSteps() {
+      let valid = true;
+      let firstInvalidStep = null;
+      for (let step = 1; step <= 4; step++) {
+        const pane = form.querySelector('.form-step-pane[data-step-pane="' + step + '"]');
+        if (!pane) continue;
+        pane.querySelectorAll("input, select, textarea").forEach(function (el) {
+          if (!el.checkValidity()) {
+            el.classList.add("is-invalid");
+            valid = false;
+            if (firstInvalidStep === null) firstInvalidStep = step;
+          } else {
+            el.classList.remove("is-invalid");
+          }
+        });
+      }
+      if (!valid && firstInvalidStep !== null) {
+        currentStep = firstInvalidStep;
+        updateStepUI();
+        window.SCHONO.showToast("Please complete the required profile fields before saving.", "warning");
       }
       return valid;
     }
@@ -120,183 +173,59 @@
       window.scrollTo({ top: 0, behavior: "smooth" });
     }
 
-    /* ---- Document Verification Workflow ---- */
+    /* ---- Document Verification Workflow (Phase 4: real server status) ---- */
     function checkRequiredDocsValid() {
       return ["income", "community", "academic"].every(function (k) {
-        return docsState[k] && docsState[k].status === "valid";
+        return serverDocStatus(k) === "valid";
       });
     }
 
     function updateVerificationSummary() {
-      const hasInvalid = DOC_KEYS.some(function (k) { return docsState[k] && docsState[k].status === "invalid"; });
-      const hasVerifying = DOC_KEYS.some(function (k) { return docsState[k] && docsState[k].status === "verifying"; });
+      const hasInvalid = DOC_KEYS.some(function (k) { return serverDocStatus(k) === "invalid"; });
       const allReqValid = checkRequiredDocsValid();
+      finishBtn.disabled = false; // profile save is allowed; dashboard gate is enforced server-side
 
-      if (hasVerifying) {
-        summaryBar.style.background = "var(--schono-accent-soft)";
-        summaryBar.style.borderColor = "var(--schono-secondary)";
-        summaryIcon.className = "bi bi-hourglass-split fs-5 text-primary-schono";
-        summaryText.textContent = "Running simulated verification checks on uploaded certificates...";
-        finishBtn.disabled = true;
-      } else if (hasInvalid) {
+      if (hasInvalid) {
         summaryBar.style.background = "var(--schono-danger-bg)";
         summaryBar.style.borderColor = "#E3A0A9";
         summaryIcon.className = "bi bi-exclamation-octagon-fill fs-5 text-danger";
-        summaryText.textContent = "One or more certificates failed simulated validation. Replace invalid files to continue.";
-        finishBtn.disabled = true;
+        summaryText.textContent = "One or more required certificates were rejected. Replace the rejected file to return it to Pending review.";
       } else if (allReqValid) {
         summaryBar.style.background = "var(--schono-success-bg)";
         summaryBar.style.borderColor = "#9DD4B8";
         summaryIcon.className = "bi bi-check-circle-fill fs-5 text-success";
-        summaryText.textContent = "All required certificates passed simulated checks (demo only). You can continue to Dashboard.";
-        finishBtn.disabled = false;
+        summaryText.textContent = "All required certificates are approved. You can continue to the dashboard.";
       } else {
         summaryBar.style.background = "var(--schono-warning-bg)";
         summaryBar.style.borderColor = "#F0CFA0";
         summaryIcon.className = "bi bi-info-circle-fill fs-5 text-warning";
-        summaryText.textContent = "Please upload all 3 required certificates (Income, Community, Academic) to continue.";
-        finishBtn.disabled = true;
+        summaryText.textContent = "Upload required certificates and wait for admin approval to unlock the dashboard. You can still save your profile now.";
       }
     }
 
     function renderDocCards() {
-      docGrid.innerHTML = DOC_KEYS.map(function (key) {
-        const doc = docsState[key] || { label: key, required: key !== "other", status: "pending", fileName: "", fileSize: "", message: "" };
-        const statusClass = doc.status === "valid" ? "status-valid" : doc.status === "invalid" ? "status-invalid" : doc.status === "verifying" ? "status-verifying" : "";
-        let badgeHtml = '<span class="schono-badge badge-neutral-soft"><i class="bi bi-cloud-upload"></i> Pending Upload</span>';
-        if (doc.status === "valid") badgeHtml = '<span class="schono-badge badge-success-soft"><i class="bi bi-check-circle-fill"></i> Valid (Simulated)</span>';
-        if (doc.status === "invalid") badgeHtml = '<span class="schono-badge badge-danger-soft"><i class="bi bi-x-circle-fill"></i> Invalid (Error)</span>';
-        if (doc.status === "verifying") badgeHtml = '<span class="schono-badge badge-primary-soft"><i class="bi bi-arrow-repeat"></i> Verifying...</span>';
-
-        const previewThumb = previewUrls[key] && doc.isImage
-          ? '<img src="' + previewUrls[key] + '" alt="' + window.SCHONO.escapeHtml(doc.fileName) + '">'
-          : '<i class="bi ' + (doc.status === "invalid" ? "bi-file-earmark-x" : "bi-file-earmark-pdf") + '"></i>';
-
-        return (
-          '<div class="col-md-6">' +
-            '<div class="doc-upload-card ' + statusClass + '" data-doc-key="' + key + '">' +
-              '<div class="d-flex align-items-start justify-content-between gap-2 mb-2">' +
-                '<div>' +
-                  '<div class="fw-bold small">' + window.SCHONO.escapeHtml(doc.label) + (doc.required ? ' <span class="text-danger">*</span>' : ' <span class="text-muted-schono fw-normal">(Optional)</span>') + '</div>' +
-                  '<div class="text-muted-schono" style="font-size:0.75rem;">PDF, JPG, or PNG &bull; Max 5 MB</div>' +
-                '</div>' +
-                badgeHtml +
-              '</div>' +
-              '<div class="mt-2">' +
-                '<input type="file" class="form-control form-control-sm js-doc-input" data-doc-key="' + key + '" accept=".pdf,.jpg,.jpeg,.png" aria-label="Upload ' + window.SCHONO.escapeHtml(doc.label) + '">' +
-              '</div>' +
-              (doc.fileName
-                ? '<div class="doc-preview-box">' +
-                    '<div class="doc-preview-thumb">' + previewThumb + '</div>' +
-                    '<div class="doc-file-meta">' +
-                      '<div class="doc-file-name" title="' + window.SCHONO.escapeHtml(doc.fileName) + '">' + window.SCHONO.escapeHtml(doc.fileName) + '</div>' +
-                      '<div class="doc-file-size">' + window.SCHONO.escapeHtml(doc.fileSize || "Demo file") + '</div>' +
-                    '</div>' +
-                    '<button type="button" class="btn btn-schono-ghost btn-sm py-1 px-2 js-preview-doc" data-doc-key="' + key + '" title="Preview document"><i class="bi bi-eye"></i></button>' +
-                  '</div>'
-                : '') +
-              (doc.message
-                ? '<div class="mt-2 small ' + (doc.status === "invalid" ? "text-danger fw-medium" : doc.status === "valid" ? "text-success" : "text-muted-schono") + '" style="font-size:0.78rem;">' + window.SCHONO.escapeHtml(doc.message) + '</div>'
-                : '') +
-            '</div>' +
-          '</div>'
-        );
-      }).join("");
+      // Phase 4: document cards and statuses are rendered server-side in the existing layout.
       updateVerificationSummary();
     }
 
-    function simulateVerifyFile(key, file) {
-      const name = file.name || "document";
-      const ext = name.includes(".") ? name.split(".").pop().toLowerCase() : "";
-      const sizeKb = Math.max(1, Math.round(file.size / 1024));
-      const sizeLabel = sizeKb >= 1024 ? (sizeKb / 1024).toFixed(2) + " MB" : sizeKb + " KB";
-      const isImage = ["jpg", "jpeg", "png"].includes(ext);
-
-      if (previewUrls[key]) {
-        URL.revokeObjectURL(previewUrls[key]);
-        delete previewUrls[key];
-      }
-      if (isImage || ext === "pdf") {
-        try {
-          previewUrls[key] = URL.createObjectURL(file);
-        } catch (err) {
-          // Ignore object URL error
-        }
-      }
-
-      docsState[key] = Object.assign({}, docsState[key], {
-        fileName: name,
-        fileSize: sizeLabel,
-        isImage: isImage,
-        ext: ext,
-        status: "verifying",
-        message: "Running simulated format and readability check...",
-        updatedAt: new Date().toISOString().slice(0, 10)
-      });
-      renderDocCards();
-
-      setTimeout(function () {
-        const lowerName = name.toLowerCase();
-        let errorMsg = "";
-        if (!ALLOWED_EXTENSIONS.includes(ext)) {
-          errorMsg = "Unsupported format (." + (ext || "unknown") + "). Please upload PDF, JPG, or PNG.";
-        } else if (file.size > MAX_SIZE_BYTES) {
-          errorMsg = "File size (" + sizeLabel + ") exceeds the 5 MB limit.";
-        } else if (/invalid|fake|corrupt|error|test_fail/.test(lowerName)) {
-          errorMsg = "Simulated check failed: certificate flagged as unreadable/invalid. Upload a valid file to continue.";
-        }
-
-        if (errorMsg) {
-          docsState[key].status = "invalid";
-          docsState[key].message = errorMsg;
-          window.SCHONO.showToast(docsState[key].label + " failed simulated verification.", "error");
-        } else {
-          docsState[key].status = "valid";
-          docsState[key].message = "Simulated check passed: format valid and size within limit (demo only).";
-          window.SCHONO.showToast(docsState[key].label + " passed simulated check.", "success");
-        }
-        window.SCHONO.saveDocuments(docsState);
-        renderDocCards();
-      }, 650);
-    }
-
-    docGrid.addEventListener("change", function (event) {
+    docGrid.addEventListener("change", async function (event) {
       const input = event.target.closest(".js-doc-input");
       if (!input || !input.files || !input.files[0]) return;
-      const key = input.getAttribute("data-doc-key");
-      simulateVerifyFile(key, input.files[0]);
-    });
-
-    docGrid.addEventListener("click", function (event) {
-      const btn = event.target.closest(".js-preview-doc");
-      if (!btn) return;
-      const key = btn.getAttribute("data-doc-key");
-      const doc = docsState[key];
-      if (!doc) return;
-      const titleEl = document.getElementById("docPreviewModalLabel");
-      const bodyEl = document.getElementById("docPreviewModalBody");
-      titleEl.textContent = doc.label + " — " + doc.fileName;
-
-      if (previewUrls[key] && doc.isImage) {
-        bodyEl.innerHTML = '<img src="' + previewUrls[key] + '" alt="' + window.SCHONO.escapeHtml(doc.fileName) + '" class="img-fluid rounded border">';
-      } else if (previewUrls[key] && doc.ext === "pdf") {
-        bodyEl.innerHTML = '<iframe src="' + previewUrls[key] + '" title="PDF Preview" style="width:100%;height:420px;border:1px solid var(--schono-border);border-radius:10px;"></iframe>';
-      } else {
-        bodyEl.innerHTML =
-          '<div class="py-4">' +
-            '<i class="bi bi-file-earmark-text display-3 text-primary-schono"></i>' +
-            '<h6 class="fw-bold mt-3 mb-1">' + window.SCHONO.escapeHtml(doc.fileName) + '</h6>' +
-            '<p class="small text-muted-schono mb-0">Live inline preview is available for newly uploaded images and PDFs. Demo status: <strong>' + window.SCHONO.escapeHtml(doc.status.toUpperCase()) + '</strong>.</p>' +
-          '</div>';
+      const docKey = input.getAttribute("data-doc-key");
+      const uploadUrl = docGrid.getAttribute("data-upload-url");
+      const formData = new FormData();
+      formData.append("document_type", docKey);
+      formData.append("document", input.files[0]);
+      const csrfInput = document.querySelector("[name=csrfmiddlewaretoken]");
+      if (csrfInput) formData.append("csrfmiddlewaretoken", csrfInput.value);
+      try {
+        const response = await fetch(uploadUrl, { method: "POST", body: formData, credentials: "same-origin" });
+        if (response.redirected) { window.location.href = response.url; return; }
+        if (!response.ok) throw new Error("Upload failed.");
+        window.location.reload();
+      } catch (err) {
+        window.SCHONO.showToast("Document upload failed. Please try again.", "error");
       }
-      new window.bootstrap.Modal(document.getElementById("docPreviewModal")).show();
-    });
-
-    document.getElementById("loadSampleDocsBtn").addEventListener("click", function () {
-      window.localStorage.removeItem(window.SCHONO.STORAGE_KEYS.docs);
-      docsState = window.SCHONO.getDocuments();
-      renderDocCards();
-      window.SCHONO.showToast("Valid demonstration certificates restored.", "success");
     });
 
     /* ---- Buttons & Stepper Clicks ---- */
@@ -329,17 +258,14 @@
     });
 
     form.addEventListener("submit", function (e) {
-      e.preventDefault();
-      if (!checkRequiredDocsValid()) {
-        window.SCHONO.showToast("Please resolve invalid or missing required certificates before continuing.", "error");
+      // Real Django POST (Phase 3). Validate profile fields client-side; let server persist.
+      if (!validateAllProfileSteps()) {
+        e.preventDefault();
         return;
       }
-      window.SCHONO.saveProfile(collectProfileFromForm());
-      window.SCHONO.saveDocuments(docsState);
-      window.SCHONO.showToast("Student details saved! Opening your Dashboard...", "success");
-      setTimeout(function () {
-        window.location.href = (window.SCHONO_URLS && window.SCHONO_URLS.dashboard) || "/dashboard/";
-      }, 700);
+      // Keep a local draft copy for convenience (non-authoritative).
+      try { window.SCHONO.saveProfile(collectProfileFromForm()); } catch (err) {}
+      // Allow normal form submission to Django.
     });
 
     populateForm();

@@ -63,11 +63,14 @@
             <i class="bi bi-box-arrow-right fs-4"></i>
           </div>
           <h5 class="fw-bold mb-2" id="schonoLogoutModalLabel">Sign Out of SCHONO?</h5>
-          <p class="text-muted-schono small mb-4">You are exiting the student portal demonstration. Your saved demo preferences will remain in this browser.</p>
+          <p class="text-muted-schono small mb-4">You will be signed out of your SCHONO student account on this device.</p>
           <div class="d-grid gap-2">
-            <a href="{% url 'home' %}" class="btn btn-schono-primary btn-sm" id="confirmLogoutBtn">
-              <i class="bi bi-box-arrow-right"></i> Yes, Log Out
-            </a>
+            <form method="post" action="{% url 'logout' %}" class="m-0">
+              {% csrf_token %}
+              <button type="submit" class="btn btn-schono-primary btn-sm w-100" id="confirmLogoutBtn">
+                <i class="bi bi-box-arrow-right"></i> Yes, Log Out
+              </button>
+            </form>
             <button type="button" class="btn btn-schono-ghost btn-sm" data-bs-dismiss="modal">Cancel</button>
           </div>
         </div>
@@ -103,6 +106,16 @@
 
   <!-- SCHONO Shared JS (data store, navigation, help, saved items, toasts) -->
   <script src="{% static 'js/main.js' %}"></script>
+  {% if messages %}
+  <script>
+    document.addEventListener("DOMContentLoaded", function () {
+      if (!window.SCHONO || !window.SCHONO.showToast) return;
+      {% for message in messages %}
+      window.SCHONO.showToast("{{ message|escapejs }}", "{% if message.tags == 'error' %}danger{% else %}{{ message.tags|default:'info'|escapejs }}{% endif %}");
+      {% endfor %}
+    });
+  </script>
+  {% endif %}
   {% block extra_js %}{% endblock %}
 </body>
 </html>

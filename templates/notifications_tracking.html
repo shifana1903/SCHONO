@@ -53,7 +53,7 @@
   <div class="row g-2 g-md-3 mb-4" id="trackingKpiRow">
     <div class="col-6 col-md-4 col-lg-2">
       <div class="tracking-kpi active" data-status="all">
-        <div class="num" id="kpiAll">0</div>
+        <div class="num" id="kpiAll">{{ applications|length }}</div>
         <div class="lbl">All</div>
       </div>
     </div>
@@ -125,8 +125,19 @@
             <th class="text-end">Action</th>
           </tr>
         </thead>
-        <tbody id="trackingTableBody">
-          <!-- Rendered dynamically by notifications.js -->
+        <tbody id="trackingTableBody" data-server-rendered="{% if applications %}1{% else %}0{% endif %}">
+          {% for app in applications %}
+          <tr>
+            <td><div class="fw-semibold">{{ app.scholarship.name }}</div><div class="small text-muted-schono">{{ app.scholarship.provider }}</div></td>
+            <td>{% if app.applied_date %}{{ app.applied_date|date:'d M Y' }}{% else %}-{% endif %}</td>
+            <td><span class="schono-badge badge-{% if app.application_status == 'Approved' %}success{% elif app.application_status == 'Rejected' %}danger{% elif app.application_status == 'Under Review' %}warning{% else %}neutral{% endif %}-soft">{{ app.application_status }}</span></td>
+            <td>{% if app.scholarship.application_deadline %}{{ app.scholarship.application_deadline|date:'d M Y' }}{% else %}-{% endif %}</td>
+            <td>{{ app.updated_at|date:'d M Y' }}</td>
+            <td class="text-end"><a class="btn btn-schono-soft btn-sm" href="{% url 'scholarship_detail_by_id' app.scholarship.id %}">View</a></td>
+          </tr>
+          {% empty %}
+          <tr><td colspan="6" class="text-center text-muted-schono py-4">No applications tracked yet. Open a scholarship to record your status.</td></tr>
+          {% endfor %}
         </tbody>
       </table>
     </div>

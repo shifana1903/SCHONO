@@ -1,10 +1,11 @@
-"""
-Template-only views for the SCHONO frontend pages.
+﻿"""
+Django views for SCHONO frontend pages.
 
-These views strictly render HTML templates without implementing backend
-business logic, database access, authentication, or AI/ML processing.
+Template views render the existing frontend templates. Auth-required pages are
+protected with Django's LoginRequiredMixin (real session authentication).
 """
 
+from django.contrib.auth.mixins import LoginRequiredMixin
 from django.views.generic import TemplateView
 
 
@@ -23,6 +24,13 @@ class SchonoPageView(TemplateView):
         return context
 
 
+class StudentProtectedView(LoginRequiredMixin, SchonoPageView):
+    """Base view for authenticated student-portal pages."""
+
+    login_url = "login"
+    redirect_field_name = "next"
+
+
 class HomeView(SchonoPageView):
     template_name = "home.html"
     page_id = "home"
@@ -31,27 +39,29 @@ class HomeView(SchonoPageView):
 
 
 class LoginView(SchonoPageView):
+    """Legacy template-only login view (kept for compatibility; auth uses accounts.views)."""
+
     template_name = "login.html"
     page_id = "login"
     page_title = "Login & Sign Up — SCHONO"
     active_nav = "login"
 
 
-class StudentDetailsView(SchonoPageView):
+class StudentDetailsView(StudentProtectedView):
     template_name = "student_details.html"
     page_id = "student_details"
     page_title = "Student Registration & Documents — SCHONO"
     active_nav = "student_details"
 
 
-class DashboardView(SchonoPageView):
+class DashboardView(StudentProtectedView):
     template_name = "dashboard.html"
     page_id = "dashboard"
     page_title = "Student Dashboard — SCHONO"
     active_nav = "dashboard"
 
 
-class ProfileView(SchonoPageView):
+class ProfileView(StudentProtectedView):
     template_name = "profile.html"
     page_id = "profile"
     page_title = "My Profile — SCHONO"
@@ -72,21 +82,21 @@ class ScholarshipDetailsView(SchonoPageView):
     active_nav = "scholarship_search"
 
 
-class RecommendationsView(SchonoPageView):
+class RecommendationsView(StudentProtectedView):
     template_name = "recommendations.html"
     page_id = "recommendations"
     page_title = "AI Recommendations — SCHONO"
     active_nav = "recommendations"
 
 
-class SavedScholarshipsView(SchonoPageView):
+class SavedScholarshipsView(StudentProtectedView):
     template_name = "saved_scholarships.html"
     page_id = "saved_scholarships"
     page_title = "Saved Scholarships — SCHONO"
     active_nav = "saved_scholarships"
 
 
-class NotificationsTrackingView(SchonoPageView):
+class NotificationsTrackingView(StudentProtectedView):
     template_name = "notifications_tracking.html"
     page_id = "notifications_tracking"
     page_title = "Notifications & Application Tracking — SCHONO"
@@ -101,4 +111,11 @@ class NotificationsTrackingView(SchonoPageView):
         context["initial_tab"] = tab
         if tab == "tracking":
             context["active_nav"] = "tracking"
+        try:
+            from students.services import get_or_create_profile_for_user
+            from applications.models import Application
+            profile = get_or_create_profile_for_user(self.request.user)
+            context["applications"] = list(Application.objects.filter(student_profile=profile).select_related('scholarship'))
+        except Exception:
+            context["applications"] = []
         return context

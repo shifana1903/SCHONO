@@ -1,4 +1,4 @@
-{% extends "base.html" %}
+﻿{% extends "base.html" %}
 {% load static %}
 
 {% block extra_css %}
@@ -29,14 +29,14 @@
       <div class="auth-visual-panel">
         <div>
           <span class="badge bg-white text-primary-schono rounded-pill px-3 py-2 mb-3 fw-semibold">
-            <i class="bi bi-shield-check me-1"></i> Frontend Demonstration
+            <i class="bi bi-shield-check me-1"></i> Secure Student Portal
           </span>
           <h2 class="mb-3">Your Scholarship Journey Starts Right Here.</h2>
-          <p>Access personalized sample scholarship matches, manage your documents, and track every deadline in one calm workspace.</p>
+          <p>Access personalized scholarship matches, manage your documents, and track every deadline in one calm workspace.</p>
           <ul class="auth-benefit-list">
             <li><i class="bi bi-check-circle-fill"></i> Curated Tamil Nadu &amp; Central scholarships</li>
             <li><i class="bi bi-check-circle-fill"></i> Interactive eligibility checklist</li>
-            <li><i class="bi bi-check-circle-fill"></i> Simulated certificate upload &amp; preview</li>
+            <li><i class="bi bi-check-circle-fill"></i> Secure certificate upload &amp; review</li>
             <li><i class="bi bi-check-circle-fill"></i> Deadline alerts &amp; application tracking</li>
           </ul>
         </div>
@@ -48,52 +48,71 @@
       <!-- Right Forms Panel -->
       <div class="auth-form-panel">
         <div class="demo-banner mb-3">
-          <i class="bi bi-info-circle-fill"></i>
-          <span>Demo mode only &mdash; no real authentication or passwords are stored on a server.</span>
+          <i class="bi bi-shield-lock-fill"></i>
+          <span>Secure account access &mdash; passwords are hashed and protected by Django authentication.</span>
         </div>
 
         <!-- Feedback Alert Container -->
-        <div id="authAlert" class="alert d-none py-2 px-3 small mb-3" role="alert"></div>
+        <div id="authAlert" class="alert py-2 px-3 small mb-3 {% if messages %}{% for message in messages %}{% if forloop.first %}alert-{% if message.tags == 'error' %}danger{% else %}{{ message.tags }}{% endif %}{% endif %}{% endfor %}{% else %}d-none{% endif %}" role="alert">
+          {% if messages %}
+            {% for message in messages %}
+              <div class="{% if not forloop.last %}mb-1{% endif %}">
+                <i class="bi {% if message.tags == 'error' %}bi-exclamation-triangle-fill{% elif message.tags == 'success' %}bi-check-circle-fill{% else %}bi-info-circle-fill{% endif %} me-2"></i>{{ message }}
+              </div>
+            {% endfor %}
+          {% endif %}
+        </div>
 
         <!-- Login / Sign Up Switcher -->
         <div class="auth-switcher" id="authSwitcher" role="tablist" aria-label="Authentication mode">
-          <button type="button" class="auth-switch-btn active" id="tabLoginBtn" role="tab" aria-selected="true" aria-controls="loginFormPane">Login</button>
-          <button type="button" class="auth-switch-btn" id="tabSignupBtn" role="tab" aria-selected="false" aria-controls="signupFormPane">Sign Up</button>
+          <button type="button" class="auth-switch-btn {% if initial_auth_mode != 'signup' %}active{% endif %}" id="tabLoginBtn" role="tab" aria-selected="{% if initial_auth_mode != 'signup' %}true{% else %}false{% endif %}" aria-controls="loginFormPane">Login</button>
+          <button type="button" class="auth-switch-btn {% if initial_auth_mode == 'signup' %}active{% endif %}" id="tabSignupBtn" role="tab" aria-selected="{% if initial_auth_mode == 'signup' %}true{% else %}false{% endif %}" aria-controls="signupFormPane">Sign Up</button>
         </div>
 
         <!-- LOGIN FORM -->
-        <div id="loginFormPane" role="tabpanel" aria-labelledby="tabLoginBtn">
+        <div id="loginFormPane" role="tabpanel" aria-labelledby="tabLoginBtn" class="{% if initial_auth_mode == 'signup' or initial_auth_mode == 'forgot' %}d-none{% endif %}">
           <div class="mb-3">
             <h1 class="h4 fw-bold mb-1">Welcome Back</h1>
             <p class="text-muted-schono small mb-0">Sign in to continue to your SCHONO dashboard.</p>
           </div>
 
-          <form id="loginForm" novalidate>
+          <form id="loginForm" method="post" action="{% url 'login' %}" novalidate>
+            {% csrf_token %}
+            <input type="hidden" name="next" value="{{ next|default:'' }}">
+
+            {% if login_form and login_form.non_field_errors %}
+              <div class="alert alert-danger py-2 px-3 small mb-3" role="alert">
+                {% for error in login_form.non_field_errors %}
+                  <div><i class="bi bi-exclamation-triangle-fill me-2"></i>{{ error }}</div>
+                {% endfor %}
+              </div>
+            {% endif %}
+
             <div class="mb-3">
               <label for="loginEmail" class="form-label">Email Address</label>
-              <input type="email" class="form-control" id="loginEmail" placeholder="student@example.edu" required>
-              <div class="invalid-feedback">Please enter a valid email address.</div>
+              <input type="email" class="form-control {% if login_form.errors.username %}is-invalid{% endif %}" id="loginEmail" name="username" value="{{ login_form.username.value|default:'' }}" placeholder="student@example.edu" required>
+              <div class="invalid-feedback">{% if login_form.errors.username %}{{ login_form.errors.username.0 }}{% else %}Please enter a valid email address.{% endif %}</div>
             </div>
 
             <div class="mb-3">
               <label for="loginPassword" class="form-label">Password</label>
               <div class="password-field-wrap">
-                <input type="password" class="form-control" id="loginPassword" placeholder="Enter your password" minlength="6" required>
+                <input type="password" class="form-control {% if login_form.errors.password %}is-invalid{% endif %}" id="loginPassword" name="password" placeholder="Enter your password" required>
                 <button type="button" class="password-toggle-btn js-toggle-password" data-target="loginPassword" aria-label="Show password">
                   <i class="bi bi-eye"></i>
                 </button>
               </div>
-              <div class="invalid-feedback d-none" id="loginPasswordError">Password must be at least 6 characters.</div>
+              <div class="invalid-feedback {% if not login_form.errors.password %}d-none{% endif %}" id="loginPasswordError">{% if login_form.errors.password %}{{ login_form.errors.password.0 }}{% else %}Password is required.{% endif %}</div>
             </div>
 
             <div class="d-flex align-items-center justify-content-between mb-4 flex-wrap gap-2">
               <div class="form-check">
-                <input class="form-check-input" type="checkbox" id="rememberMe">
+                <input class="form-check-input" type="checkbox" id="rememberMe" name="remember_me">
                 <label class="form-check-label small" for="rememberMe">Remember me</label>
               </div>
-              <button type="button" class="btn btn-link p-0 small text-decoration-none fw-semibold text-primary-schono" id="showForgotBtn">
+              <a href="{% url 'password_reset' %}" class="btn btn-link p-0 small text-decoration-none fw-semibold text-primary-schono" id="showForgotBtn">
                 Forgot password?
-              </button>
+              </a>
             </div>
 
             <button type="submit" class="btn btn-schono-primary w-100 py-2 mb-3">
@@ -108,29 +127,39 @@
         </div>
 
         <!-- SIGN UP FORM -->
-        <div id="signupFormPane" class="d-none" role="tabpanel" aria-labelledby="tabSignupBtn">
+        <div id="signupFormPane" class="{% if initial_auth_mode != 'signup' %}d-none{% endif %}" role="tabpanel" aria-labelledby="tabSignupBtn">
           <div class="mb-3">
             <h1 class="h4 fw-bold mb-1">Create Student Account</h1>
             <p class="text-muted-schono small mb-0">Register to set up your profile and explore matching scholarships.</p>
           </div>
 
-          <form id="signupForm" novalidate>
+          <form id="signupForm" method="post" action="{% url 'signup' %}" novalidate>
+            {% csrf_token %}
+
+            {% if signup_form and signup_form.non_field_errors %}
+              <div class="alert alert-danger py-2 px-3 small mb-3" role="alert">
+                {% for error in signup_form.non_field_errors %}
+                  <div><i class="bi bi-exclamation-triangle-fill me-2"></i>{{ error }}</div>
+                {% endfor %}
+              </div>
+            {% endif %}
+
             <div class="mb-3">
               <label for="signupName" class="form-label">Full Name</label>
-              <input type="text" class="form-control" id="signupName" placeholder="e.g., Ananya Krishnan" required>
-              <div class="invalid-feedback">Please enter your full name.</div>
+              <input type="text" class="form-control {% if signup_form.errors.full_name %}is-invalid{% endif %}" id="signupName" name="full_name" value="{{ signup_form.full_name.value|default:'' }}" placeholder="e.g., Ananya Krishnan" required>
+              <div class="invalid-feedback">{% if signup_form.errors.full_name %}{{ signup_form.errors.full_name.0 }}{% else %}Please enter your full name.{% endif %}</div>
             </div>
 
             <div class="row g-3 mb-3">
               <div class="col-sm-6">
                 <label for="signupEmail" class="form-label">Email Address</label>
-                <input type="email" class="form-control" id="signupEmail" placeholder="student@example.edu" required>
-                <div class="invalid-feedback">Enter a valid email address.</div>
+                <input type="email" class="form-control {% if signup_form.errors.email %}is-invalid{% endif %}" id="signupEmail" name="email" value="{{ signup_form.email.value|default:'' }}" placeholder="student@example.edu" required>
+                <div class="invalid-feedback">{% if signup_form.errors.email %}{{ signup_form.errors.email.0 }}{% else %}Enter a valid email address.{% endif %}</div>
               </div>
               <div class="col-sm-6">
                 <label for="signupMobile" class="form-label">Mobile Number</label>
-                <input type="tel" class="form-control" id="signupMobile" placeholder="10-digit mobile" pattern="[0-9]{10}" required>
-                <div class="invalid-feedback">Enter a 10-digit mobile number.</div>
+                <input type="tel" class="form-control {% if signup_form.errors.mobile %}is-invalid{% endif %}" id="signupMobile" name="mobile" value="{{ signup_form.mobile.value|default:'' }}" placeholder="10-digit mobile" pattern="[0-9]{10}" required>
+                <div class="invalid-feedback">{% if signup_form.errors.mobile %}{{ signup_form.errors.mobile.0 }}{% else %}Enter a 10-digit mobile number.{% endif %}</div>
               </div>
             </div>
 
@@ -138,29 +167,29 @@
               <div class="col-sm-6">
                 <label for="signupPassword" class="form-label">Password</label>
                 <div class="password-field-wrap">
-                  <input type="password" class="form-control" id="signupPassword" placeholder="Min. 6 characters" minlength="6" required>
+                  <input type="password" class="form-control {% if signup_form.errors.password1 %}is-invalid{% endif %}" id="signupPassword" name="password1" placeholder="Min. 8 characters" required>
                   <button type="button" class="password-toggle-btn js-toggle-password" data-target="signupPassword" aria-label="Show password">
                     <i class="bi bi-eye"></i>
                   </button>
                 </div>
-                <div class="invalid-feedback d-none" id="signupPasswordError">At least 6 characters required.</div>
+                <div class="invalid-feedback {% if not signup_form.errors.password1 %}d-none{% endif %}" id="signupPasswordError">{% if signup_form.errors.password1 %}{{ signup_form.errors.password1.0 }}{% else %}Password is required.{% endif %}</div>
               </div>
               <div class="col-sm-6">
                 <label for="signupConfirm" class="form-label">Confirm Password</label>
                 <div class="password-field-wrap">
-                  <input type="password" class="form-control" id="signupConfirm" placeholder="Re-enter password" required>
+                  <input type="password" class="form-control {% if signup_form.errors.password2 %}is-invalid{% endif %}" id="signupConfirm" name="password2" placeholder="Re-enter password" required>
                   <button type="button" class="password-toggle-btn js-toggle-password" data-target="signupConfirm" aria-label="Show confirm password">
                     <i class="bi bi-eye"></i>
                   </button>
                 </div>
-                <div class="invalid-feedback d-none" id="signupConfirmError">Passwords do not match.</div>
+                <div class="invalid-feedback {% if not signup_form.errors.password2 %}d-none{% endif %}" id="signupConfirmError">{% if signup_form.errors.password2 %}{{ signup_form.errors.password2.0 }}{% else %}Passwords do not match.{% endif %}</div>
               </div>
             </div>
 
             <div class="form-check mb-3">
-              <input class="form-check-input" type="checkbox" id="acceptTerms" required>
+              <input class="form-check-input" type="checkbox" id="acceptTerms" name="accept_terms" required>
               <label class="form-check-label small" for="acceptTerms">
-                I agree to the SCHONO demonstration Terms &amp; Conditions and Privacy Notice.
+                I agree to the SCHONO Terms &amp; Conditions and Privacy Notice.
               </label>
               <div class="invalid-feedback">You must accept the terms to continue.</div>
             </div>
@@ -176,25 +205,26 @@
           </form>
         </div>
 
-        <!-- FORGOT PASSWORD PANE -->
+        <!-- FORGOT PASSWORD PANE (links to real Django password reset) -->
         <div id="forgotFormPane" class="d-none">
           <div class="mb-3">
             <div class="d-inline-flex align-items-center justify-content-center rounded-circle bg-accent-schono text-primary-schono mb-2" style="width: 46px; height: 46px;">
               <i class="bi bi-key-fill fs-5"></i>
             </div>
             <h1 class="h4 fw-bold mb-1">Reset Password</h1>
-            <p class="text-muted-schono small mb-0">Enter your registered email address to receive a simulated password reset link.</p>
+            <p class="text-muted-schono small mb-0">Enter your registered email address to receive a password reset link.</p>
           </div>
 
-          <form id="forgotForm" novalidate>
+          <form id="forgotForm" method="post" action="{% url 'password_reset' %}" novalidate>
+            {% csrf_token %}
             <div class="mb-3">
               <label for="forgotEmail" class="form-label">Registered Email Address</label>
-              <input type="email" class="form-control" id="forgotEmail" placeholder="student@example.edu" required>
+              <input type="email" class="form-control" id="forgotEmail" name="email" placeholder="student@example.edu" required>
               <div class="invalid-feedback">Please enter a valid email address.</div>
             </div>
 
             <button type="submit" class="btn btn-schono-primary w-100 py-2 mb-3">
-              <i class="bi bi-envelope-check"></i> Send Reset Link (Demo)
+              <i class="bi bi-envelope-check"></i> Send Reset Link
             </button>
 
             <div class="text-center">

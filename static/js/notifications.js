@@ -131,6 +131,8 @@
     }
 
     function renderTracking() {
+      const tableBody = document.getElementById("trackingTableBody");
+      if (tableBody && tableBody.dataset.serverRendered === "1") return;
       const apps = S.getApplications();
       updateKpis(apps);
       const q = searchInput.value.trim().toLowerCase();

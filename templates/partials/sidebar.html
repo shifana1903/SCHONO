@@ -50,10 +50,10 @@
 
   <div class="sidebar-footer">
     <div class="sidebar-student-mini">
-      <div class="avatar-initials js-student-avatar">AK</div>
+      <div class="avatar-initials js-student-avatar">{% if request.user.is_authenticated %}{{ request.user.first_name|default:request.user.username|slice:":1"|upper }}{{ request.user.last_name|slice:":1"|upper }}{% else %}S{% endif %}</div>
       <div class="min-w-0 flex-grow-1">
-        <div class="fw-semibold small text-truncate js-student-name">Ananya Krishnan</div>
-        <div class="text-muted-schono text-truncate" style="font-size: 0.75rem;" id="sidebarStudentCourse">B.E. Computer Science</div>
+        <div class="fw-semibold small text-truncate js-student-name">{% if request.user.is_authenticated %}{{ request.user.get_full_name|default:request.user.username }}{% else %}Student{% endif %}</div>
+        <div class="text-muted-schono text-truncate" style="font-size: 0.75rem;" id="sidebarStudentCourse">{% if request.user.is_authenticated %}{{ request.user.email }}{% else %}Welcome to SCHONO{% endif %}</div>
       </div>
     </div>
     <button type="button" class="sidebar-link sidebar-logout w-100 border-0 bg-transparent text-start" data-bs-toggle="modal" data-bs-target="#schonoLogoutModal">

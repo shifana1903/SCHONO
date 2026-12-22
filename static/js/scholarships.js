@@ -10,7 +10,7 @@
   /* ---- PAGE 6: Scholarship Search ---- */
   function initSearch() {
     const grid = document.getElementById("scholarshipSearchGrid");
-    if (!grid) return;
+    if (!grid || grid.dataset.serverRendered === '1' || grid.querySelector('.scholarship-card')) return;
 
     const searchInput = document.getElementById("schSearchInput");
     const catSelect = document.getElementById("schCategoryFilter");
@@ -125,7 +125,7 @@
   /* ---- PAGE 7: Scholarship Details & Eligibility Checker ---- */
   function initDetails() {
     const root = document.getElementById("scholarshipDetailsRoot");
-    if (!root) return;
+    if (!root || root.dataset.serverRendered === '1') return;
 
     const params = new URLSearchParams(window.location.search);
     const attrId = root.getAttribute("data-scholarship-id");
@@ -381,7 +381,7 @@
   /* ---- PAGE 9: Saved Scholarships ---- */
   function initSaved() {
     const grid = document.getElementById("savedScholarshipsGrid");
-    if (!grid) return;
+    if (!grid || grid.dataset.serverRendered === '1' || grid.querySelector('.scholarship-card')) return;
 
     const searchInput = document.getElementById("savedSearchInput");
     const countLabel = document.getElementById("savedCountLabel");
