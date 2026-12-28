@@ -1,8 +1,13 @@
-﻿from django import forms
+﻿import logging
+
+from django import forms
 from django.contrib.auth.forms import AuthenticationForm, PasswordResetForm, UserCreationForm
 from django.contrib.auth.models import User
+from django.db import transaction
 
 from students.models import StudentProfile
+
+logger = logging.getLogger(__name__)
 
 
 class StudentRegistrationForm(UserCreationForm):
@@ -47,11 +52,16 @@ class StudentRegistrationForm(UserCreationForm):
         user.first_name = parts[0][:30]
         user.last_name = (parts[1] if len(parts) > 1 else "")[:150]
         if commit:
-            user.save()
-            StudentProfile.objects.update_or_create(
-                user=user,
-                defaults={"full_name": full_name, "email": email, "phone_number": mobile},
-            )
+            try:
+                with transaction.atomic():
+                    user.save()
+                    StudentProfile.objects.update_or_create(
+                        user=user,
+                        defaults={"full_name": full_name, "email": email, "phone_number": mobile},
+                    )
+            except Exception:
+                logger.exception("Registration failed during user/profile creation; transaction rolled back.")
+                raise
         return user
 
 

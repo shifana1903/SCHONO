@@ -5,8 +5,12 @@ Template views render the existing frontend templates. Auth-required pages are
 protected with Django's LoginRequiredMixin (real session authentication).
 """
 
+import logging
+
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.views.generic import TemplateView
+
+logger = logging.getLogger(__name__)
 
 
 class SchonoPageView(TemplateView):
@@ -112,10 +116,16 @@ class NotificationsTrackingView(StudentProtectedView):
         if tab == "tracking":
             context["active_nav"] = "tracking"
         try:
-            from students.services import get_or_create_profile_for_user
+            from students.models import StudentProfile
             from applications.models import Application
-            profile = get_or_create_profile_for_user(self.request.user)
-            context["applications"] = list(Application.objects.filter(student_profile=profile).select_related('scholarship'))
+            profile = StudentProfile.objects.filter(user=self.request.user).first()
+            if profile:
+                context["applications"] = list(
+                    Application.objects.filter(student_profile=profile).select_related("scholarship")
+                )
+            else:
+                context["applications"] = []
         except Exception:
+            logger.exception("Notifications/tracking: failed to load application records.")
             context["applications"] = []
         return context

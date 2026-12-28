@@ -20,6 +20,9 @@ class SavedScholarship(models.Model):
         constraints = [
             models.UniqueConstraint(fields=["student", "scholarship"], name="uniq_saved_scholarship_per_student")
         ]
+        indexes = [
+            models.Index(fields=["student", "saved_at"], name="saved_student_saved_at_idx"),
+        ]
 
     def __str__(self):
         return f"{self.student_id} -> {self.scholarship_id}"

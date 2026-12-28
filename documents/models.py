@@ -1,5 +1,7 @@
 ﻿from django.conf import settings
+from django.core.exceptions import ValidationError
 from django.db import models
+from django.db.models import Q
 
 
 class Document(models.Model):
@@ -54,8 +56,24 @@ class Document(models.Model):
             models.UniqueConstraint(
                 fields=["student_profile", "document_type"],
                 name="uniq_document_per_type_per_student",
-            )
+            ),
+            models.CheckConstraint(
+                condition=Q(file_size__gte=0),
+                name="documents_file_size_non_negative",
+            ),
+            models.CheckConstraint(
+                condition=Q(verification_status__in=["Pending", "Approved", "Rejected"]),
+                name="documents_verification_status_allowed",
+            ),
         ]
+        indexes = [
+            models.Index(fields=["student_profile", "verification_status"], name="doc_profile_status_idx"),
+        ]
+
+    def clean(self):
+        super().clean()
+        if self.verification_status == self.VerificationStatus.REJECTED and not (self.admin_remarks or "").strip():
+            raise ValidationError({"admin_remarks": "Rejection remarks are required when rejecting a document."})
 
     def __str__(self):
         return f"{self.student_profile_id} - {self.get_document_type_display()} ({self.verification_status})"

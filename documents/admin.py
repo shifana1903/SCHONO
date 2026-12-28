@@ -1,4 +1,4 @@
-﻿from django.contrib import admin
+﻿from django.contrib import admin, messages
 from django.utils import timezone
 
 from .models import Document
@@ -22,6 +22,7 @@ class DocumentAdmin(admin.ModelAdmin):
         "original_filename",
     )
     readonly_fields = ("storage_path", "created_at", "uploaded_at", "reviewed_at")
+    list_select_related = ("student_profile", "student_profile__user", "reviewed_by")
     fieldsets = (
         (None, {"fields": ("student_profile", "document_type", "original_filename", "storage_path", "content_type", "file_size")}),
         ("Verification", {"fields": ("verification_status", "admin_remarks", "reviewed_by", "reviewed_at")}),
@@ -31,16 +32,23 @@ class DocumentAdmin(admin.ModelAdmin):
 
     @admin.action(description="Approve selected documents")
     def approve_documents(self, request, queryset):
-        queryset.update(
+        updated = queryset.update(
             verification_status=Document.VerificationStatus.APPROVED,
             reviewed_at=timezone.now(),
             reviewed_by=request.user,
         )
+        self.message_user(request, f"{updated} document(s) approved.", level=messages.SUCCESS)
 
-    @admin.action(description="Reject selected documents")
+    @admin.action(description="Reject selected documents (requires individual remarks)")
     def reject_documents(self, request, queryset):
-        queryset.update(
-            verification_status=Document.VerificationStatus.REJECTED,
-            reviewed_at=timezone.now(),
-            reviewed_by=request.user,
+        # Rejection requires admin remarks per document (model/form validation rule).
+        # Bulk update cannot safely collect per-document remarks, so do not partially update records.
+        selected = queryset.count()
+        self.message_user(
+            request,
+            (
+                f"Bulk rejection was not applied to {selected} selected document(s). "
+                "Rejection requires remarks for each document; open each document and reject it individually."
+            ),
+            level=messages.ERROR,
         )

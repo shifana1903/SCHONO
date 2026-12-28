@@ -163,10 +163,84 @@ class DocumentAuthAndUploadTests(TestCase):
         self.assertEqual(res.status_code, 200)
         self.assertEqual(res.json()["url"], "https://signed.example.com/file?token=abc")
 
+    @override_settings(SUPABASE_URL="https://example.supabase.co", SUPABASE_SECRET_KEY="sb_secret_test", SUPABASE_DOCUMENTS_BUCKET="student-documents")
+    @patch("documents.views.delete_document_from_supabase")
+    @patch("documents.views.upload_document_to_supabase")
+    def test_replacement_db_failure_cleans_up_new_upload_and_preserves_old_record(self, mock_upload, mock_delete):
+        self.client.force_login(self.user)
+        doc = Document.objects.create(
+            student_profile=self.profile,
+            document_type="income",
+            original_filename="old.pdf",
+            storage_path="students/1/income/old.pdf",
+            content_type="application/pdf",
+            file_size=123,
+            verification_status=Document.VerificationStatus.APPROVED,
+            admin_remarks="Old approved",
+        )
+        with patch("documents.views.Document.save", side_effect=RuntimeError("db fail")):
+            with self.assertLogs("documents.views", level="ERROR") as logged:
+                res = self.client.post(self.upload_url, {"document_type": "income", "document": make_pdf("new.pdf")})
+        self.assertIn("Document DB update failed", logged.output[0])
+        self.assertEqual(res.status_code, 302)
+        doc.refresh_from_db()
+        self.assertEqual(doc.storage_path, "students/1/income/old.pdf")
+        self.assertEqual(doc.original_filename, "old.pdf")
+        self.assertEqual(doc.verification_status, Document.VerificationStatus.APPROVED)
+        self.assertEqual(doc.admin_remarks, "Old approved")
+        mock_upload.assert_called_once()
+        new_path = mock_upload.call_args.kwargs["storage_path"]
+        mock_delete.assert_called_once_with(new_path)
+        self.assertNotEqual(new_path, "students/1/income/old.pdf")
+
+    @override_settings(SUPABASE_URL="https://example.supabase.co", SUPABASE_SECRET_KEY="sb_secret_test", SUPABASE_DOCUMENTS_BUCKET="student-documents")
+    @patch("documents.views.delete_document_from_supabase", return_value=True)
+    @patch("documents.views.upload_document_to_supabase")
+    def test_replacement_success_schedules_old_file_cleanup_after_db_commit(self, mock_upload, mock_delete):
+        self.client.force_login(self.user)
+        doc = Document.objects.create(
+            student_profile=self.profile,
+            document_type="income",
+            original_filename="old.pdf",
+            storage_path="students/1/income/old.pdf",
+            verification_status=Document.VerificationStatus.REJECTED,
+            admin_remarks="bad",
+        )
+        with self.captureOnCommitCallbacks(execute=True):
+            res = self.client.post(self.upload_url, {"document_type": "income", "document": make_pdf("new.pdf")})
+        self.assertEqual(res.status_code, 302)
+        doc.refresh_from_db()
+        self.assertEqual(doc.verification_status, Document.VerificationStatus.PENDING)
+        self.assertEqual(doc.admin_remarks, "")
+        self.assertEqual(doc.original_filename, "new.pdf")
+        mock_upload.assert_called_once()
+        mock_delete.assert_called_once_with("students/1/income/old.pdf")
+
+    @override_settings(SUPABASE_URL="https://example.supabase.co", SUPABASE_SECRET_KEY="sb_secret_test", SUPABASE_DOCUMENTS_BUCKET="student-documents")
+    @patch("documents.views.delete_document_from_supabase", return_value=False)
+    @patch("documents.views.upload_document_to_supabase")
+    def test_old_file_cleanup_failure_is_logged_without_losing_active_document(self, mock_upload, mock_delete):
+        self.client.force_login(self.user)
+        Document.objects.create(
+            student_profile=self.profile,
+            document_type="income",
+            original_filename="old.pdf",
+            storage_path="students/1/income/old.pdf",
+        )
+        with self.assertLogs("documents.views", level="WARNING") as logged:
+            with self.captureOnCommitCallbacks(execute=True):
+                res = self.client.post(self.upload_url, {"document_type": "income", "document": make_pdf("new.pdf")})
+        self.assertEqual(res.status_code, 302)
+        self.assertIn("Old replaced document could not be cleaned up", logged.output[0])
+        doc = Document.objects.get(student_profile=self.profile, document_type="income")
+        self.assertEqual(doc.original_filename, "new.pdf")
+        mock_delete.assert_called_once_with("students/1/income/old.pdf")
+
 
 class AdminReviewTests(TestCase):
     def setUp(self):
         self.staff = User.objects.create_user(username="staff@example.com", email="staff@example.com", password="StrongPass123!", is_staff=True)
+        self.admin = User.objects.create_superuser(username="admin@example.com", email="admin@example.com", password="StrongPass123!")
         self.student = User.objects.create_user(username="review@example.com", email="review@example.com", password="StrongPass123!")
         self.profile = StudentProfile.objects.create(user=self.student, full_name="Review Student", email="review@example.com")
         self.doc = Document.objects.create(
@@ -197,6 +271,39 @@ class AdminReviewTests(TestCase):
         self.assertEqual(res.status_code, 200)
         self.doc.refresh_from_db()
         self.assertEqual(self.doc.verification_status, "Pending")
+
+    def test_bulk_reject_action_is_blocked_and_does_not_partially_update(self):
+        other = Document.objects.create(
+            student_profile=self.profile,
+            document_type=Document.DocumentType.COMMUNITY,
+            original_filename="community.pdf",
+            storage_path="students/1/community/community.pdf",
+            verification_status=Document.VerificationStatus.PENDING,
+        )
+        self.client.force_login(self.admin)
+        url = reverse("admin:documents_document_changelist")
+        res = self.client.post(url, {
+            "action": "reject_documents",
+            "_selected_action": [str(self.doc.id), str(other.id)],
+        }, follow=True)
+        self.assertEqual(res.status_code, 200)
+        self.doc.refresh_from_db()
+        other.refresh_from_db()
+        self.assertEqual(self.doc.verification_status, Document.VerificationStatus.PENDING)
+        self.assertEqual(other.verification_status, Document.VerificationStatus.PENDING)
+        self.assertContains(res, "Bulk rejection was not applied")
+
+    def test_bulk_approve_action_still_works(self):
+        self.client.force_login(self.admin)
+        url = reverse("admin:documents_document_changelist")
+        res = self.client.post(url, {
+            "action": "approve_documents",
+            "_selected_action": [str(self.doc.id)],
+        }, follow=True)
+        self.assertEqual(res.status_code, 200)
+        self.doc.refresh_from_db()
+        self.assertEqual(self.doc.verification_status, Document.VerificationStatus.APPROVED)
+        self.assertEqual(self.doc.reviewed_by, self.admin)
 
 
 class ProgressionGateTests(TestCase):

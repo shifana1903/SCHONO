@@ -1,11 +1,16 @@
-﻿from django.contrib import messages
+﻿import logging
+
+from django.contrib import messages
 from django.contrib.auth.decorators import login_required, user_passes_test
 from django.core.exceptions import ValidationError
+from django.db import transaction
 from django.http import HttpResponseForbidden, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils import timezone
 from django.views.decorators.http import require_POST
+
+logger = logging.getLogger(__name__)
 
 from students.services import get_or_create_profile_for_user
 
@@ -69,32 +74,50 @@ def upload_document_view(request):
         return redirect(reverse("student_details") + "?step=5")
 
     # Replacing an existing document always resets it to Pending and clears prior review data.
+    # DB update is atomic; the newly uploaded file is cleaned up if the DB write fails.
+    old_path = existing.storage_path if existing else None
+    try:
+        with transaction.atomic():
+            if existing:
+                existing.original_filename = uploaded_file.name
+                existing.storage_path = storage_path
+                existing.content_type = content_type
+                existing.file_size = meta.get("file_size", uploaded_file.size)
+                existing.verification_status = Document.VerificationStatus.PENDING
+                existing.admin_remarks = ""
+                existing.reviewed_at = None
+                existing.reviewed_by = None
+                existing.save(update_fields=[
+                    "original_filename", "storage_path", "content_type", "file_size",
+                    "verification_status", "admin_remarks", "reviewed_at", "reviewed_by", "uploaded_at",
+                ])
+            else:
+                Document.objects.create(
+                    student_profile=profile,
+                    document_type=doc_type,
+                    original_filename=uploaded_file.name,
+                    storage_path=storage_path,
+                    content_type=content_type,
+                    file_size=meta.get("file_size", uploaded_file.size),
+                    verification_status=Document.VerificationStatus.PENDING,
+                )
+    except Exception:
+        logger.exception("Document DB update failed after storage upload; attempting cleanup of newly uploaded object.")
+        delete_document_from_supabase(storage_path)
+        messages.error(request, "Document upload failed while saving metadata. Please try again.")
+        return redirect(reverse("student_details") + "?step=5")
+
+    # DB commit succeeded. Remove the old replaced object best-effort (orphan is less harmful than losing active record).
+    if old_path and old_path != storage_path:
+        def _cleanup_old():
+            if not delete_document_from_supabase(old_path):
+                logger.warning("Old replaced document could not be cleaned up from storage (active DB record is correct).")
+
+        transaction.on_commit(_cleanup_old)
+
     if existing:
-        old_path = existing.storage_path
-        existing.original_filename = uploaded_file.name
-        existing.storage_path = storage_path
-        existing.content_type = content_type
-        existing.file_size = meta.get("file_size", uploaded_file.size)
-        existing.verification_status = Document.VerificationStatus.PENDING
-        existing.admin_remarks = ""
-        existing.reviewed_at = None
-        existing.reviewed_by = None
-        existing.save(update_fields=[
-            "original_filename", "storage_path", "content_type", "file_size",
-            "verification_status", "admin_remarks", "reviewed_at", "reviewed_by", "uploaded_at",
-        ])
-        delete_document_from_supabase(old_path)
         messages.success(request, "Document replaced successfully and returned to Pending verification.")
     else:
-        Document.objects.create(
-            student_profile=profile,
-            document_type=doc_type,
-            original_filename=uploaded_file.name,
-            storage_path=storage_path,
-            content_type=content_type,
-            file_size=meta.get("file_size", uploaded_file.size),
-            verification_status=Document.VerificationStatus.PENDING,
-        )
         messages.success(request, "Document uploaded successfully. Verification is now pending.")
     return redirect(reverse("student_details") + "?step=5")
 

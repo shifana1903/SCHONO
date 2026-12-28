@@ -4,6 +4,7 @@ from urllib.parse import urlparse
 from django.core.exceptions import ValidationError
 from django.core.validators import MaxValueValidator, MinValueValidator
 from django.db import models
+from django.db.models import Q, F
 from django.utils import timezone
 
 
@@ -64,6 +65,37 @@ class Scholarship(models.Model):
 
     class Meta:
         ordering = ["application_deadline", "name"]
+        constraints = [
+            models.CheckConstraint(
+                condition=Q(amount__gte=0),
+                name="scholarships_amount_non_negative",
+            ),
+            models.CheckConstraint(
+                condition=Q(minimum_percentage__isnull=True) | (Q(minimum_percentage__gte=0) & Q(minimum_percentage__lte=100)),
+                name="scholarships_minimum_percentage_range",
+            ),
+            models.CheckConstraint(
+                condition=Q(minimum_cgpa__isnull=True) | (Q(minimum_cgpa__gte=0) & Q(minimum_cgpa__lte=10)),
+                name="scholarships_minimum_cgpa_range",
+            ),
+            models.CheckConstraint(
+                condition=Q(maximum_annual_family_income__isnull=True) | Q(maximum_annual_family_income__gte=0),
+                name="scholarships_max_family_income_non_negative",
+            ),
+            models.CheckConstraint(
+                condition=(
+                    Q(application_start_date__isnull=True)
+                    | Q(application_deadline__isnull=True)
+                    | Q(application_deadline__gte=F("application_start_date"))
+                ),
+                name="scholarships_deadline_not_before_start",
+            ),
+        ]
+        indexes = [
+            models.Index(fields=["is_active", "application_deadline", "name"], name="sch_active_deadline_name_idx"),
+            models.Index(fields=["is_active", "category"], name="sch_active_category_idx"),
+            models.Index(fields=["application_deadline"], name="sch_deadline_idx"),
+        ]
 
     def __str__(self):
         return self.name

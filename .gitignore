@@ -7,4 +7,5 @@ db.sqlite3
 !.env.example
 media/
 staticfiles/
+backups/
 *.log

@@ -1,9 +1,14 @@
-﻿from django.contrib import messages
+﻿import logging
+
+from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.shortcuts import redirect, render
+from django.urls import reverse
 
 from .forms import StudentProfileForm
 from .services import get_or_create_profile_for_user
+
+logger = logging.getLogger(__name__)
 
 
 def _base_context(request, profile):
@@ -50,7 +55,6 @@ def student_details_view(request):
                     + ", ".join(missing)
                     + ".",
                 )
-                from django.urls import reverse
                 return redirect(reverse("student_details") + "?step=5")
             return redirect("dashboard")
         messages.error(request, "Please correct the highlighted fields and try again.")
@@ -144,53 +148,73 @@ def dashboard_view(request):
     upcoming_deadlines = []
     recent_saved = []
     recent_applications = []
+    approved_docs_count = 0
+    required_docs_count = 0
     try:
+        from django.utils import timezone
         from scholarships.models import Scholarship
         from scholarships.services import check_eligibility
-        active = Scholarship.objects.filter(is_active=True)
-        scholarship_count = active.count()
-        for sch in active:
+
+        today = timezone.localdate()
+        active_scholarships = list(
+            Scholarship.objects.filter(is_active=True).only(
+                "id", "name", "provider", "amount", "amount_display", "education_level",
+                "eligible_courses", "eligible_departments", "eligible_academic_years",
+                "minimum_percentage", "minimum_cgpa", "maximum_annual_family_income",
+                "community_eligibility", "school_background_eligibility", "eligible_states",
+                "application_start_date", "application_deadline", "is_active",
+            )
+        )
+        scholarship_count = len(active_scholarships)
+        for sch in active_scholarships:
             status, _ = check_eligibility(profile, sch)
             if status == "Eligible":
                 eligible_count += 1
-        from django.utils import timezone
-        today = timezone.localdate()
-        upcoming_deadlines = list(active.filter(application_deadline__gte=today).order_by("application_deadline")[:5])
+        upcoming_deadlines = sorted(
+            [sch for sch in active_scholarships if sch.application_deadline and sch.application_deadline >= today],
+            key=lambda s: (s.application_deadline, s.name),
+        )[:5]
     except Exception:
-        pass
+        logger.exception("Dashboard: failed to load scholarship/eligibility summary.")
     try:
         from saved_scholarships.models import SavedScholarship
         saved_qs = SavedScholarship.objects.filter(student=request.user).select_related("scholarship")
         saved_count = saved_qs.count()
-        recent_saved = list(saved_qs[:5])
+        recent_saved = list(saved_qs.order_by("-saved_at")[:5])
     except Exception:
-        pass
+        logger.exception("Dashboard: failed to load saved scholarships summary.")
     try:
         from applications.models import Application
         app_qs = Application.objects.filter(student_profile=profile).select_related("scholarship")
         application_count = app_qs.exclude(application_status=Application.Status.NOT_APPLIED).count()
-        recent_applications = list(app_qs[:5])
+        recent_applications = list(app_qs.order_by("-updated_at")[:5])
     except Exception:
-        pass
-    approved_docs_count = 0
-    required_docs_count = 0
+        logger.exception("Dashboard: failed to load application summary.")
     try:
+        from django.db.models import Count, Q
         from documents.models import Document
-        pending_docs_count = Document.objects.filter(student_profile=profile, verification_status="Pending").count()
+
         required_types = Document.required_type_values()
         required_docs_count = len(required_types)
-        approved_docs_count = Document.objects.filter(
-            student_profile=profile,
-            document_type__in=required_types,
-            verification_status="Approved",
-        ).count()
+        doc_agg = Document.objects.filter(student_profile=profile).aggregate(
+            pending_docs_count=Count("id", filter=Q(verification_status="Pending")),
+            approved_docs_count=Count(
+                "id",
+                filter=Q(document_type__in=required_types, verification_status="Approved"),
+            ),
+        )
+        pending_docs_count = doc_agg["pending_docs_count"] or 0
+        approved_docs_count = doc_agg["approved_docs_count"] or 0
     except Exception:
-        pass
+        logger.exception("Dashboard: failed to load document summary.")
     try:
         from notifications.models import Notification
         unread_notifications_count = Notification.objects.filter(student=request.user, is_read=False).count()
-    except Exception:
+    except ImportError:
+        # Notification model is a placeholder/not implemented yet; keep count at 0.
         pass
+    except Exception:
+        logger.exception("Dashboard: failed to load notification summary.")
 
     context = {
         "page_id": "dashboard",

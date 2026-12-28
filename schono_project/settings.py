@@ -145,3 +145,35 @@ EMAIL_BACKEND = os.environ.get(
     "django.core.mail.backends.console.EmailBackend" if DEBUG else "django.core.mail.backends.smtp.EmailBackend",
 )
 DEFAULT_FROM_EMAIL = os.environ.get("DJANGO_DEFAULT_FROM_EMAIL", "SCHONO <no-reply@schono.local>")
+
+# --- Logging (console; avoid secrets/personal document data in log messages) ---
+LOGGING = {
+    "version": 1,
+    "disable_existing_loggers": False,
+    "formatters": {
+        "simple": {
+            "format": "%(levelname)s %(name)s: %(message)s",
+        },
+    },
+    "handlers": {
+        "console": {
+            "class": "logging.StreamHandler",
+            "formatter": "simple",
+        },
+    },
+    "root": {
+        "handlers": ["console"],
+        "level": os.environ.get("DJANGO_LOG_LEVEL", "INFO"),
+    },
+    "loggers": {
+        "django.request": {
+            "handlers": ["console"],
+            "level": "ERROR",
+            "propagate": False,
+        },
+        "accounts": {"handlers": ["console"], "level": "INFO", "propagate": False},
+        "documents": {"handlers": ["console"], "level": "INFO", "propagate": False},
+        "students": {"handlers": ["console"], "level": "INFO", "propagate": False},
+        "scholarships": {"handlers": ["console"], "level": "INFO", "propagate": False},
+    },
+}

@@ -1,5 +1,6 @@
-﻿from django.conf import settings
+from django.conf import settings
 from django.db import models
+from django.db.models import Q
 
 
 class Application(models.Model):
@@ -30,7 +31,15 @@ class Application(models.Model):
     class Meta:
         ordering = ["-updated_at"]
         constraints = [
-            models.UniqueConstraint(fields=["student_profile", "scholarship"], name="uniq_application_per_student_scholarship")
+            models.UniqueConstraint(fields=["student_profile", "scholarship"], name="uniq_application_per_student_scholarship"),
+            models.CheckConstraint(
+                condition=Q(application_status__in=["Not Applied", "Applied", "Under Review", "Approved", "Rejected"]),
+                name="applications_status_allowed",
+            ),
+        ]
+        indexes = [
+            models.Index(fields=["student_profile", "application_status"], name="app_profile_status_idx"),
+            models.Index(fields=["student_profile", "updated_at"], name="app_profile_updated_idx"),
         ]
 
     def __str__(self):

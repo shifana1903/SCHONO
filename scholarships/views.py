@@ -23,8 +23,8 @@ def _safe_redirect_url(request, fallback):
 def scholarship_search_view(request):
     form = ScholarshipFilterForm(request.GET)
     params = form.cleaned_data if form.is_valid() else {}
-    qs = Scholarship.objects.filter(is_active=True)
-    qs = filter_scholarships(qs, params).order_by("application_deadline", "name")
+    base_qs = Scholarship.objects.filter(is_active=True)
+    qs = filter_scholarships(base_qs, params).order_by("application_deadline", "name")
     paginator = Paginator(qs, 9)
     page_obj = paginator.get_page(request.GET.get("page"))
 
@@ -32,7 +32,7 @@ def scholarship_search_view(request):
     if request.user.is_authenticated:
         from saved_scholarships.models import SavedScholarship
         saved_ids = set(
-            SavedScholarship.objects.filter(student=request.user).values_list("scholarship_id", flat=True)
+            SavedScholarship.objects.filter(student=request.user, scholarship__is_active=True).values_list("scholarship_id", flat=True)
         )
 
     context = {
@@ -44,7 +44,7 @@ def scholarship_search_view(request):
         "saved_ids": saved_ids,
         "filter_form": form,
         "filters": {key: request.GET.get(key, "") for key in ("q", "category", "education_level", "state", "max_amount", "deadline")},
-        "categories": Scholarship.objects.filter(is_active=True).order_by("category").values_list("category", flat=True).distinct(),
+        "categories": list(base_qs.order_by("category").values_list("category", flat=True).distinct()),
     }
     return render(request, "scholarship_search.html", context)
 
@@ -56,15 +56,15 @@ def scholarship_detail_view(request, scholarship_id):
     is_saved = False
     application = None
 
+    from applications.models import Application
+
     if request.user.is_authenticated:
         profile = get_or_create_profile_for_user(request.user)
         eligibility_status, eligibility_reasons = check_eligibility(profile, scholarship)
         from saved_scholarships.models import SavedScholarship
-        from applications.models import Application
         is_saved = SavedScholarship.objects.filter(student=request.user, scholarship=scholarship).exists()
         application = Application.objects.filter(student_profile=profile, scholarship=scholarship).first()
 
-    from applications.models import Application
     context = {
         "page_id": "scholarship_details",
         "page_title": f"{scholarship.name} - SCHONO",

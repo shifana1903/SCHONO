@@ -1,6 +1,7 @@
 ﻿from django.conf import settings
 from django.core.validators import MaxValueValidator, MinValueValidator, RegexValidator
 from django.db import models
+from django.db.models import Q
 
 
 class StudentProfile(models.Model):
@@ -112,6 +113,28 @@ class StudentProfile(models.Model):
 
     class Meta:
         ordering = ["-updated_at"]
+        constraints = [
+            models.CheckConstraint(
+                condition=Q(cgpa__isnull=True) | (Q(cgpa__gte=0) & Q(cgpa__lte=10)),
+                name="students_profile_cgpa_range",
+            ),
+            models.CheckConstraint(
+                condition=Q(percentage__isnull=True) | (Q(percentage__gte=0) & Q(percentage__lte=100)),
+                name="students_profile_percentage_range",
+            ),
+            models.CheckConstraint(
+                condition=Q(cgpa_percentage__isnull=True) | (Q(cgpa_percentage__gte=0) & Q(cgpa_percentage__lte=100)),
+                name="students_profile_legacy_cgpa_percentage_range",
+            ),
+            models.CheckConstraint(
+                condition=Q(annual_family_income__isnull=True) | Q(annual_family_income__gte=0),
+                name="students_profile_annual_family_income_non_negative",
+            ),
+            models.CheckConstraint(
+                condition=Q(admission_year__isnull=True) | (Q(admission_year__gte=1990) & Q(admission_year__lte=2100)),
+                name="students_profile_admission_year_range",
+            ),
+        ]
 
     def __str__(self):
         return self.full_name or self.user.get_username()

@@ -399,6 +399,45 @@ python manage.py test accounts students scholarships documents --verbosity=1
 - Admin bulk rejection validation/atomicity
 - Registration rollback and document replacement DB/storage consistency scenarios (mocked)
 
+### Database Backup and Recovery (SQLite, Windows PowerShell)
+
+The local database (`db.sqlite3`) is ignored by Git and is not committed. Keep database backups private and **never commit backups, `.env`, or secrets**.
+
+Create a consistent timestamped backup (uses SQLite's online backup API; does not modify the active database):
+```powershell
+python manage.py backup_db
+```
+Backup files are written to `backups/schono_db_backup_YYYYMMDD_HHMMSS.sqlite3` (ignored by Git). Existing backups are never overwritten.
+
+Create a backup at a custom path:
+```powershell
+python manage.py backup_db --output "C:\Path\To\Private\schono_backup.sqlite3"
+python manage.py backup_db --output "C:\Path\To\Private\BackupFolder"
+```
+
+Verify a backup (read-only integrity check) before restoring:
+```powershell
+python -c "import sqlite3, sys; c = sqlite3.connect(sys.argv[1]); print(c.execute('PRAGMA quick_check').fetchone()[0]); c.close()" "C:\Path\To\Private\schono_db_backup_YYYYMMDD_HHMMSS.sqlite3"
+```
+
+Restore procedure (destructive to the active DB file — take a fresh backup first and stop the server):
+1. Stop the local Django server.
+2. Back up the current database:
+   ```powershell
+   python manage.py backup_db
+   ```
+3. Replace the active SQLite file with the verified backup:
+   ```powershell
+   Copy-Item "C:\Path\To\Private\schono_db_backup_YYYYMMDD_HHMMSS.sqlite3" "db.sqlite3" -Force
+   ```
+4. Confirm migration state and run checks:
+   ```powershell
+   python manage.py showmigrations --list
+   python manage.py migrate
+   python manage.py check
+   ```
+5. Restart the server. Document files remain in Supabase Storage; the SQLite backup contains only metadata/verification state, so coordinate restores with Supabase object state if needed.
+
 ## 17. Deployment
 
 No production deployment manifests (Dockerfile, Procfile, CI/CD pipeline) are included in this repository at present.

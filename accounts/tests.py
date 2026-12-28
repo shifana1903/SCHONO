@@ -1,4 +1,6 @@
-﻿from django.contrib.auth.models import User
+﻿from unittest.mock import patch
+
+from django.contrib.auth.models import User
 from django.test import TestCase
 from django.urls import reverse
 
@@ -123,3 +125,19 @@ class AuthenticationFlowTests(TestCase):
         response = self.client.get(reverse("password_reset"))
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, "Reset your password")
+
+    def test_registration_rolls_back_user_when_profile_creation_fails(self):
+        payload = {
+            "full_name": "Rollback Student",
+            "email": "rollback@example.edu",
+            "mobile": "9876543210",
+            "password1": "StrongPass123!",
+            "password2": "StrongPass123!",
+        }
+        with patch("accounts.forms.StudentProfile.objects.update_or_create", side_effect=RuntimeError("profile failure")):
+            with self.assertLogs("accounts.forms", level="ERROR") as logged:
+                with self.assertRaises(RuntimeError):
+                    self.client.post(reverse("signup"), payload)
+        self.assertIn("Registration failed", logged.output[0])
+        self.assertFalse(User.objects.filter(email="rollback@example.edu").exists())
+        self.assertEqual(StudentProfile.objects.count(), 0)

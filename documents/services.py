@@ -1,4 +1,5 @@
-﻿import mimetypes
+﻿import logging
+import mimetypes
 import os
 import uuid
 from dataclasses import dataclass
@@ -6,6 +7,8 @@ from dataclasses import dataclass
 from django.conf import settings
 from django.core.exceptions import ValidationError
 from django.utils.text import get_valid_filename
+
+logger = logging.getLogger(__name__)
 
 
 class DocumentConfigurationError(Exception):
@@ -150,16 +153,20 @@ def upload_document_to_supabase(*, uploaded_file, storage_path, content_type):
     return storage_path
 
 
-def delete_document_from_supabase(storage_path):
+def delete_document_from_supabase(storage_path, *, raise_on_error=False):
+    """Best-effort storage cleanup. Never raises by default; logs failures."""
     if not storage_path:
-        return
-    client = _get_client()
-    bucket = settings.SUPABASE_DOCUMENTS_BUCKET
+        return True
     try:
+        client = _get_client()
+        bucket = settings.SUPABASE_DOCUMENTS_BUCKET
         client.storage.from_(bucket).remove([storage_path])
+        return True
     except Exception:
-        # Best-effort cleanup; do not block user flow.
-        return
+        logger.warning("Supabase document cleanup failed for storage object.", exc_info=True)
+        if raise_on_error:
+            raise
+        return False
 
 
 def create_signed_document_url(storage_path, expires_in=None):
