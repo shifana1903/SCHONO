@@ -1,0 +1,378 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/home.css' %}">
+{% endblock %}
+
+{% block body %}
+<!-- Navigation Bar -->
+<nav class="navbar navbar-expand-lg fixed-top home-navbar" id="homeNavbar">
+  <div class="container">
+    <a class="navbar-brand schono-brand" href="{% url 'home' %}" aria-label="SCHONO Home">
+      <img src="{% static 'images/schono-logo.jpeg' %}" alt="SCHONO — Your Scholarship Guide">
+    </a>
+
+    <button class="navbar-toggler border-0 shadow-none" type="button" data-bs-toggle="collapse" data-bs-target="#homeNavMenu" aria-controls="homeNavMenu" aria-expanded="false" aria-label="Toggle navigation">
+      <i class="bi bi-list fs-2 text-primary-schono"></i>
+    </button>
+
+    <div class="collapse navbar-collapse" id="homeNavMenu">
+      <ul class="navbar-nav mx-auto mb-2 mb-lg-0 gap-lg-1">
+        <li class="nav-item">
+          <a class="nav-link active" href="#home">Home</a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" href="#about">About</a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" href="{% url 'scholarship_search' %}">Scholarships</a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" href="#contact">Contact</a>
+        </li>
+      </ul>
+
+      <div class="d-flex align-items-center gap-2 flex-wrap">
+        <button type="button" class="btn-icon-circle" data-bs-toggle="modal" data-bs-target="#schonoHelpModal" aria-label="Help" title="Page Help">
+          <i class="bi bi-question-lg"></i>
+        </button>
+        <a href="{% url 'login' %}" class="btn btn-schono-outline btn-sm px-3">Login</a>
+        <a href="{% url 'signup' %}" class="btn btn-schono-primary btn-sm px-3">Get Started</a>
+      </div>
+    </div>
+  </div>
+</nav>
+
+<main style="padding-top: 68px;">
+  <!-- Hero Section -->
+  <section class="hero-section" id="home">
+    <div class="container">
+      <div class="row align-items-center g-5">
+        <div class="col-lg-6">
+          <div class="hero-eyebrow">
+            <i class="bi bi-mortarboard-fill"></i>
+            <span>Built for Tamil Nadu &amp; Indian Students</span>
+          </div>
+          <h1 class="hero-title">
+            Find the Right <span>Scholarship.</span> Achieve Your Dreams.
+          </h1>
+          <p class="hero-desc">
+            SCHONO brings together state, central, and private scholarships in one clear platform. Discover opportunities matched to your academic profile, check sample eligibility criteria, organize your certificates, and stay ahead of every deadline.
+          </p>
+          <div class="d-flex flex-wrap gap-3">
+            <a href="{% url 'signup' %}" class="btn btn-schono-primary btn-lg px-4">
+              Get Started <i class="bi bi-arrow-right"></i>
+            </a>
+            <a href="{% url 'scholarship_search' %}" class="btn btn-schono-outline btn-lg px-4">
+              <i class="bi bi-search"></i> Explore Scholarships
+            </a>
+          </div>
+          <div class="hero-stats">
+            <div>
+              <div class="hero-stat-value">10+</div>
+              <div class="hero-stat-label">Sample Schemes Listed</div>
+            </div>
+            <div>
+              <div class="hero-stat-value">TN &amp; India</div>
+              <div class="hero-stat-label">State &amp; Central Focus</div>
+            </div>
+            <div>
+              <div class="hero-stat-value">100%</div>
+              <div class="hero-stat-label">Student-Friendly UI</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="col-lg-6 text-center">
+          <img src="{% static 'images/hero-illustration.svg' %}" alt="Students discovering scholarships with SCHONO" class="hero-illustration img-fluid">
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- About SCHONO Section -->
+  <section class="section-pad bg-white border-top border-bottom" id="about" style="border-color: var(--schono-border) !important;">
+    <div class="container">
+      <div class="row align-items-center g-4 reveal">
+        <div class="col-lg-5">
+          <span class="section-tag">About SCHONO</span>
+          <h2 class="section-title">Simplifying Scholarship Discovery for Every Student</h2>
+          <p class="text-muted-schono mb-4">
+            Too many deserving students miss out on financial aid because eligibility rules, documents, and deadlines are scattered across dozens of portals. SCHONO centralizes discovery with a calm, structured journey from registration to application tracking.
+          </p>
+          <a href="{% url 'dashboard' %}" class="btn btn-schono-soft">
+            <i class="bi bi-grid-1x2"></i> Preview Student Dashboard
+          </a>
+        </div>
+        <div class="col-lg-7">
+          <div class="about-card">
+            <div class="row g-3">
+              <div class="col-sm-6">
+                <div class="about-pill">
+                  <i class="bi bi-geo-alt-fill mb-2 d-inline-block"></i>
+                  <h3 class="h6 fw-bold">Tamil Nadu Focused</h3>
+                  <p class="small text-muted-schono mb-0">Highlights schemes like Pudhumai Penn, First Graduate, BC/MBC/DNC, and ADW scholarships alongside national programs.</p>
+                </div>
+              </div>
+              <div class="col-sm-6">
+                <div class="about-pill">
+                  <i class="bi bi-check2-circle mb-2 d-inline-block"></i>
+                  <h3 class="h6 fw-bold">Clear Eligibility Rules</h3>
+                  <p class="small text-muted-schono mb-0">Plain-language academic, income, and document checklists so you know what to prepare before applying.</p>
+                </div>
+              </div>
+              <div class="col-sm-6">
+                <div class="about-pill">
+                  <i class="bi bi-folder-check mb-2 d-inline-block"></i>
+                  <h3 class="h6 fw-bold">Document Readiness</h3>
+                  <p class="small text-muted-schono mb-0">Preview and organize Income, Community, and Academic certificates with simulated validation feedback.</p>
+                </div>
+              </div>
+              <div class="col-sm-6">
+                <div class="about-pill">
+                  <i class="bi bi-kanban mb-2 d-inline-block"></i>
+                  <h3 class="h6 fw-bold">End-to-End Tracking</h3>
+                  <p class="small text-muted-schono mb-0">Bookmark favourites, receive deadline reminders, and monitor Draft to Approved status updates.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Features Section -->
+  <section class="section-pad" id="features">
+    <div class="container">
+      <div class="text-center mx-auto mb-5 reveal" style="max-width: 680px;">
+        <span class="section-tag">Core Features</span>
+        <h2 class="section-title">Everything You Need to Find &amp; Track Aid</h2>
+        <p class="section-subtitle mx-auto">Six focused modules designed to remove guesswork and help you apply on time with complete confidence.</p>
+      </div>
+
+      <div class="row g-4">
+        <div class="col-md-6 col-lg-4 reveal">
+          <div class="feature-card">
+            <div class="feature-icon"><i class="bi bi-search"></i></div>
+            <h3 class="h5 fw-bold mb-2">Smart Scholarship Search</h3>
+            <p class="small text-muted-schono mb-0">Filter government and private opportunities quickly by state, education level, income bracket, category, and closing date.</p>
+          </div>
+        </div>
+        <div class="col-md-6 col-lg-4 reveal">
+          <div class="feature-card">
+            <div class="feature-icon"><i class="bi bi-clipboard2-check"></i></div>
+            <h3 class="h5 fw-bold mb-2">Eligibility Checking</h3>
+            <p class="small text-muted-schono mb-0">Instantly compare your academic score, course, and family income against transparent sample criteria before spending time applying.</p>
+          </div>
+        </div>
+        <div class="col-md-6 col-lg-4 reveal">
+          <div class="feature-card">
+            <div class="feature-icon"><i class="bi bi-stars"></i></div>
+            <h3 class="h5 fw-bold mb-2">AI-Powered Recommendations</h3>
+            <p class="small text-muted-schono mb-0">View personalized scholarship suggestions with clear match explanations (frontend demo uses simulated recommendation data).</p>
+          </div>
+        </div>
+        <div class="col-md-6 col-lg-4 reveal">
+          <div class="feature-card">
+            <div class="feature-icon"><i class="bi bi-bar-chart-line"></i></div>
+            <h3 class="h5 fw-bold mb-2">Scholarship Ranking</h3>
+            <p class="small text-muted-schono mb-0">Sort scholarships by relevance rank, illustrative match percentage, annual benefit amount, or nearest deadline.</p>
+          </div>
+        </div>
+        <div class="col-md-6 col-lg-4 reveal">
+          <div class="feature-card">
+            <div class="feature-icon"><i class="bi bi-file-earmark-check"></i></div>
+            <h3 class="h5 fw-bold mb-2">Document Verification</h3>
+            <p class="small text-muted-schono mb-0">Upload and preview certificates with guided status checks (simulated frontend validation until backend verification connects).</p>
+          </div>
+        </div>
+        <div class="col-md-6 col-lg-4 reveal">
+          <div class="feature-card">
+            <div class="feature-icon"><i class="bi bi-bell"></i></div>
+            <h3 class="h5 fw-bold mb-2">Deadline Notifications</h3>
+            <p class="small text-muted-schono mb-0">Keep closing dates, reminders, and application status updates visible from both your Dashboard and Notifications panel.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- How It Works Section -->
+  <section class="section-pad bg-white border-top border-bottom" id="how-it-works" style="border-color: var(--schono-border) !important;">
+    <div class="container">
+      <div class="text-center mx-auto mb-5 reveal" style="max-width: 650px;">
+        <span class="section-tag">How It Works</span>
+        <h2 class="section-title">Four Simple Steps to Your Scholarship</h2>
+        <p class="section-subtitle mx-auto">Follow a guided workflow from creating your student profile to tracking submitted applications.</p>
+      </div>
+
+      <div class="row g-4">
+        <div class="col-sm-6 col-lg-3 reveal">
+          <div class="step-card">
+            <div class="step-number">1</div>
+            <h3 class="h6 fw-bold mb-2">Create Account</h3>
+            <p class="small text-muted-schono mb-0">Register in seconds using the interactive Login / Sign Up demonstration interface.</p>
+          </div>
+        </div>
+        <div class="col-sm-6 col-lg-3 reveal">
+          <div class="step-card">
+            <div class="step-number">2</div>
+            <h3 class="h6 fw-bold mb-2">Add Student Details</h3>
+            <p class="small text-muted-schono mb-0">Enter personal, academic, and income information and upload required certificates for preview.</p>
+          </div>
+        </div>
+        <div class="col-sm-6 col-lg-3 reveal">
+          <div class="step-card">
+            <div class="step-number">3</div>
+            <h3 class="h6 fw-bold mb-2">Match &amp; Shortlist</h3>
+            <p class="small text-muted-schono mb-0">Review ranked recommendations, run the Eligibility Checker, and save your best options.</p>
+          </div>
+        </div>
+        <div class="col-sm-6 col-lg-3 reveal">
+          <div class="step-card">
+            <div class="step-number">4</div>
+            <h3 class="h6 fw-bold mb-2">Track Applications</h3>
+            <p class="small text-muted-schono mb-0">Monitor every Draft, Submitted, Under Review, Approved, or Rejected entry in one place.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Why Choose SCHONO Section -->
+  <section class="section-pad" id="why-choose">
+    <div class="container">
+      <div class="row g-4 align-items-center">
+        <div class="col-lg-5 reveal">
+          <span class="section-tag">Why Choose SCHONO</span>
+          <h2 class="section-title">Designed With Clarity, Warmth &amp; Student Focus</h2>
+          <p class="text-muted-schono mb-0">
+            Unlike cluttered government directories, SCHONO prioritizes readability, mobile responsiveness, and helpful step-by-step guidance on every single page.
+          </p>
+        </div>
+        <div class="col-lg-7">
+          <div class="row g-3">
+            <div class="col-sm-6 reveal">
+              <div class="why-item">
+                <div class="why-icon"><i class="bi bi-layout-wtf"></i></div>
+                <div>
+                  <h3 class="h6 fw-bold mb-1">Clean, Calm Interface</h3>
+                  <p class="small text-muted-schono mb-0">Focused layouts without distracting ads or overcrowded tables.</p>
+                </div>
+              </div>
+            </div>
+            <div class="col-sm-6 reveal">
+              <div class="why-item">
+                <div class="why-icon"><i class="bi bi-phone"></i></div>
+                <div>
+                  <h3 class="h6 fw-bold mb-1">Fully Responsive</h3>
+                  <p class="small text-muted-schono mb-0">Smooth experience on desktop, laptop, tablet, and mobile phones.</p>
+                </div>
+              </div>
+            </div>
+            <div class="col-sm-6 reveal">
+              <div class="why-item">
+                <div class="why-icon"><i class="bi bi-question-circle"></i></div>
+                <div>
+                  <h3 class="h6 fw-bold mb-1">Built-in Page Help</h3>
+                  <p class="small text-muted-schono mb-0">Contextual Help instructions available right from the header of all 10 pages.</p>
+                </div>
+              </div>
+            </div>
+            <div class="col-sm-6 reveal">
+              <div class="why-item">
+                <div class="why-icon"><i class="bi bi-shield-lock"></i></div>
+                <div>
+                  <h3 class="h6 fw-bold mb-1">Transparent Demo Mode</h3>
+                  <p class="small text-muted-schono mb-0">Clear notices mark simulated verification and sample scholarship records.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Call-to-Action Section -->
+  <section class="section-pad pt-0">
+    <div class="container">
+      <div class="cta-section reveal">
+        <div class="row align-items-center g-4 position-relative" style="z-index: 1;">
+          <div class="col-lg-8">
+            <span class="badge bg-white text-primary-schono rounded-pill px-3 py-2 mb-3 fw-semibold">Start Your Scholarship Journey</span>
+            <h2 class="display-6 fw-bold mb-2">Ready to Discover Scholarships That Fit You?</h2>
+            <p class="mb-0 opacity-75">Walk through the complete 10-page SCHONO student experience right now — from registration to application tracking.</p>
+          </div>
+          <div class="col-lg-4 d-flex flex-wrap gap-2 justify-content-lg-end">
+            <a href="{% url 'student_details' %}" class="btn btn-cta-white">Get Started Now</a>
+            <a href="{% url 'login' %}" class="btn btn-cta-outline-white">Login</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- Footer & Contact Section -->
+<footer class="home-footer" id="contact">
+  <div class="container">
+    <div class="row g-4">
+      <div class="col-lg-4">
+        <a href="{% url 'home' %}" class="schono-footer-logo" aria-label="SCHONO Home">
+          <img src="{% static 'images/schono-logo.jpeg' %}" alt="SCHONO — Your Scholarship Guide">
+        </a>
+        <p class="small mb-3" style="color: #CFC6C6; max-width: 340px;">
+          Smart Scholarship Finder Platform designed for students across Tamil Nadu and India to simplify discovery, eligibility checks, document readiness, and application tracking.
+        </p>
+        <div class="small" style="color: #B6ACAC;">
+          <i class="bi bi-info-circle me-1"></i> Frontend demonstration build using sample data.
+        </div>
+      </div>
+
+      <div class="col-6 col-lg-2">
+        <h6>Platform</h6>
+        <ul class="list-unstyled mb-0">
+          <li><a href="#home">Home</a></li>
+          <li><a href="#about">About</a></li>
+          <li><a href="{% url 'scholarship_search' %}">Scholarships</a></li>
+          <li><a href="{% url 'recommendations' %}">AI Recommendations</a></li>
+        </ul>
+      </div>
+
+      <div class="col-6 col-lg-3">
+        <h6>Student Portal</h6>
+        <ul class="list-unstyled mb-0">
+          <li><a href="{% url 'login' %}">Login / Sign Up</a></li>
+          <li><a href="{% url 'student_details' %}">Student Details</a></li>
+          <li><a href="{% url 'dashboard' %}">Dashboard</a></li>
+          <li><a href="{% url 'application_tracking' %}">Application Tracking</a></li>
+        </ul>
+      </div>
+
+      <div class="col-lg-3">
+        <h6>Contact &amp; Support</h6>
+        <ul class="list-unstyled small mb-3" style="color: #CFC6C6;">
+          <li class="mb-2"><i class="bi bi-geo-alt me-2 text-secondary-schono"></i>Coimbatore &amp; Chennai, Tamil Nadu, India</li>
+          <li class="mb-2"><i class="bi bi-envelope me-2 text-secondary-schono"></i>support@schono-demo.edu.in</li>
+          <li class="mb-2"><i class="bi bi-telephone me-2 text-secondary-schono"></i>+91 422 000 0000 (Demo)</li>
+        </ul>
+        <button type="button" class="btn btn-sm btn-outline-light rounded-pill px-3" data-bs-toggle="modal" data-bs-target="#schonoHelpModal">
+          <i class="bi bi-question-circle me-1"></i> Open Help Guide
+        </button>
+      </div>
+    </div>
+
+    <div class="footer-bottom d-flex flex-wrap justify-content-between align-items-center gap-2">
+      <span>&copy; 2026 SCHONO &mdash; Smart Scholarship Finder Platform. All rights reserved.</span>
+      <span>Built with HTML5, CSS3, JavaScript, Bootstrap 5 &amp; Django Templates.</span>
+    </div>
+  </div>
+</footer>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'js/home.js' %}"></script>
+{% endblock %}

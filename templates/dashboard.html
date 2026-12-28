@@ -1,0 +1,324 @@
+{% extends "app_base.html" %}
+{% load static %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/dashboard.css' %}">
+{% endblock %}
+
+{% block app_content %}
+<!-- Personalized Welcome Banner -->
+<section class="welcome-banner mb-4">
+  <div class="row align-items-center g-3 position-relative" style="z-index: 1;">
+    <div class="col-lg-8">
+      <span class="badge bg-white text-primary-schono rounded-pill px-3 py-1 mb-2 fw-semibold">
+        <i class="bi bi-calendar3 me-1"></i> Academic Session 2026&ndash;27
+      </span>
+      <h1>Welcome back, <span>{{ profile.full_name|default:request.user.first_name|default:request.user.username }}</span>!</h1>
+      <p>Here is a snapshot of your matching scholarships, upcoming deadlines, and application progress.</p>
+    </div>
+    <div class="col-lg-4 d-flex flex-wrap gap-2 justify-content-lg-end">
+      <a href="{% url 'scholarship_search' %}" class="btn btn-light text-primary-schono fw-semibold btn-sm px-3">
+        <i class="bi bi-search"></i> Find Scholarships
+      </a>
+      <a href="{% url 'recommendations' %}" class="btn btn-outline-light fw-semibold btn-sm px-3">
+        <i class="bi bi-stars"></i> View Matches
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- Statistics Cards Row (all values from Django models) -->
+<section class="row g-3 mb-4">
+  <div class="col-sm-6 col-xl-3">
+    <div class="stat-card">
+      <div class="stat-icon"><i class="bi bi-award-fill"></i></div>
+      <div>
+        <div class="stat-value" id="statMatchingCount">{{ scholarship_count }}</div>
+        <div class="stat-label">Active Scholarships</div>
+      </div>
+    </div>
+  </div>
+  <div class="col-sm-6 col-xl-3">
+    <div class="stat-card">
+      <div class="stat-icon warning"><i class="bi bi-clock-history"></i></div>
+      <div>
+        <div class="stat-value" id="statDeadlineCount">{{ eligible_count }}</div>
+        <div class="stat-label">Eligible Scholarships</div>
+      </div>
+    </div>
+  </div>
+  <div class="col-sm-6 col-xl-3">
+    <div class="stat-card">
+      <div class="stat-icon secondary"><i class="bi bi-calendar-event-fill"></i></div>
+      <div>
+        <div class="stat-value" id="statUpcomingDeadlineCount">{{ upcoming_deadline_count }}</div>
+        <div class="stat-label">Upcoming Deadlines</div>
+      </div>
+    </div>
+  </div>
+  <div class="col-sm-6 col-xl-3">
+    <div class="stat-card">
+      <div class="stat-icon secondary"><i class="bi bi-bookmark-heart-fill"></i></div>
+      <div>
+        <div class="stat-value" id="statSavedCount">{{ saved_count }}</div>
+        <div class="stat-label">Saved Scholarships</div>
+      </div>
+    </div>
+  </div>
+  <div class="col-sm-6 col-xl-3">
+    <div class="stat-card">
+      <div class="stat-icon success"><i class="bi bi-file-earmark-check-fill"></i></div>
+      <div>
+        <div class="stat-value" id="statActiveApps">{{ submitted_count }}</div>
+        <div class="stat-label">Applications Submitted</div>
+      </div>
+    </div>
+  </div>
+  <div class="col-sm-6 col-xl-3">
+    <div class="stat-card">
+      <div class="stat-icon warning"><i class="bi bi-hourglass-split"></i></div>
+      <div>
+        <div class="stat-value" id="statPendingApps">{{ pending_count }}</div>
+        <div class="stat-label">Pending Applications</div>
+      </div>
+    </div>
+  </div>
+  <div class="col-sm-6 col-xl-3">
+    <div class="stat-card">
+      <div class="stat-icon success"><i class="bi bi-check-circle-fill"></i></div>
+      <div>
+        <div class="stat-value" id="statApprovedApps">{{ approved_count }}</div>
+        <div class="stat-label">Approved Applications</div>
+      </div>
+    </div>
+  </div>
+  <div class="col-sm-6 col-xl-3">
+    <div class="stat-card">
+      <div class="stat-icon"><i class="bi bi-x-circle-fill"></i></div>
+      <div>
+        <div class="stat-value" id="statRejectedApps">{{ rejected_count }}</div>
+        <div class="stat-label">Rejected Applications</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Quick Actions Strip -->
+<section class="schono-card p-3 p-md-4 mb-4">
+  <div class="d-flex align-items-center justify-content-between mb-3">
+    <h2 class="h6 fw-bold mb-0"><i class="bi bi-lightning-charge-fill text-primary-schono me-1"></i> Quick Actions</h2>
+    <span class="small text-muted-schono">Jump directly to common tasks</span>
+  </div>
+  <div class="row g-2 g-md-3">
+    <div class="col-6 col-md-3">
+      <a href="{% url 'scholarship_search' %}" class="quick-action-btn">
+        <i class="bi bi-search"></i>
+        <span>Search Scholarships</span>
+      </a>
+    </div>
+    <div class="col-6 col-md-3">
+      <a href="{% url 'recommendations' %}" class="quick-action-btn">
+        <i class="bi bi-stars"></i>
+        <span>Eligible Matches</span>
+      </a>
+    </div>
+    <div class="col-6 col-md-3">
+      <a href="{% url 'student_details' %}" class="quick-action-btn">
+        <i class="bi bi-cloud-upload"></i>
+        <span>Upload Certificates</span>
+      </a>
+    </div>
+    <div class="col-6 col-md-3">
+      <a href="{% url 'application_tracking' %}" class="quick-action-btn">
+        <i class="bi bi-kanban"></i>
+        <span>Track Applications</span>
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- Main Dashboard Two-Column Grid -->
+<div class="row g-4">
+  <!-- Left Primary Column -->
+  <div class="col-lg-8">
+    <!-- Eligible Scholarships (rule-based) -->
+    <section class="schono-card p-3 p-md-4 mb-4">
+      <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+        <div>
+          <h2 class="h5 fw-bold mb-0">Eligible Scholarships</h2>
+          <p class="small text-muted-schono mb-0">Matches from your saved profile using SCHONO's eligibility rules (no ML model).</p>
+        </div>
+        <a href="{% url 'recommendations' %}" class="btn btn-schono-soft btn-sm">
+          View All <i class="bi bi-arrow-right"></i>
+        </a>
+      </div>
+      <div class="row g-3" id="dashboardRecommendedGrid">
+        {% for entry in eligible_scholarships %}
+        <div class="col-md-6"><article class="scholarship-card"><div class="d-flex align-items-start justify-content-between gap-2 mb-3"><div class="scholarship-icon-box"><i class="bi bi-award"></i></div><span class="schono-badge badge-success-soft"><i class="bi bi-check2-circle"></i> Eligible</span></div><h3 class="h6 fw-bold mb-1">{{ entry.scholarship.name }}</h3><div class="small text-muted-schono mb-2">{{ entry.scholarship.provider }}</div><div class="bg-cream rounded-3 p-2 px-3 mb-3 border" style="border-color: var(--schono-border) !important;"><div class="scholarship-amount">{{ entry.scholarship.amount_text }}</div></div>{% if entry.reasons %}<ul class="small text-muted-schono mb-3 ps-3">{% for reason in entry.reasons|slice:':2' %}<li>{{ reason.message|default:reason }}</li>{% endfor %}</ul>{% endif %}<a href="{% url 'scholarship_detail_by_id' entry.scholarship.id %}" class="btn btn-schono-primary btn-sm">View Details</a></article></div>
+        {% empty %}
+        <div class="col-12"><div class="small text-muted-schono">No eligible scholarships found for your current profile.</div></div>
+        {% endfor %}
+      </div>
+    </section>
+
+    <!-- Application Status Overview -->
+    <section class="schono-card p-3 p-md-4">
+      <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+        <div>
+          <h2 class="h5 fw-bold mb-0">Application Status Overview</h2>
+          <p class="small text-muted-schono mb-0">Progress across your tracked applications.</p>
+        </div>
+        <a href="{% url 'application_tracking' %}" class="btn btn-schono-outline btn-sm">
+          Open Tracker
+        </a>
+      </div>
+      <div id="dashboardStatusOverview">
+        {% for app in recent_applications %}
+        <div class="status-row">
+          <span class="small fw-semibold" style="width: 160px;">{{ app.scholarship.name|truncatechars:22 }}</span>
+          <div class="status-bar-track"><div class="status-bar-fill" style="width: {% if app.application_status == 'Approved' %}100{% elif app.application_status == 'Under Review' %}70{% elif app.application_status == 'Applied' %}45{% elif app.application_status == 'Rejected' %}100{% else %}10{% endif %}%;background:{% if app.application_status == 'Approved' %}#1E7A50{% elif app.application_status == 'Rejected' %}#B42336{% elif app.application_status == 'Under Review' %}#A8640A{% else %}#2C5E8A{% endif %};"></div></div>
+          <span class="small fw-bold text-end" style="width: 90px;">{{ app.application_status }}</span>
+        </div>
+        {% empty %}
+        <div class="small text-muted-schono">No tracked applications yet.</div>
+        {% endfor %}
+      </div>
+    </section>
+  </div>
+
+  <!-- Right Side Column -->
+  <div class="col-lg-4">
+    <!-- Student Profile Summary -->
+    <section class="profile-summary-card mb-4">
+      <div class="d-flex align-items-center gap-3 mb-3">
+        <div class="avatar-initials" style="width: 52px; height: 52px; font-size: 1.15rem;">{{ profile.full_name|slice:':2'|upper }}</div>
+        <div class="min-w-0">
+          <h2 class="h6 fw-bold mb-0 text-truncate">{{ profile.full_name }}</h2>
+          <div class="small text-muted-schono text-truncate" id="dashProfileMeta">{{ profile.district|default:'—' }}, {{ profile.state|default:'—' }}</div>
+        </div>
+      </div>
+
+      <div class="mb-3">
+        <div class="d-flex justify-content-between small mb-1">
+          <span class="fw-semibold">Profile Readiness</span>
+          <span class="fw-bold text-primary-schono" id="dashProfilePct">{{ profile_completion }}%</span>
+        </div>
+        <div class="schono-progress">
+          <div class="schono-progress-bar" id="dashProfileBar" style="width: {{ profile_completion }}%;"></div>
+        </div>
+      </div>
+
+      <ul class="list-unstyled small mb-3 d-grid gap-2">
+        <li class="d-flex justify-content-between gap-2">
+          <span class="text-muted-schono">Course</span>
+          <span class="fw-semibold text-end" id="dashCourse">{{ profile.course|default:'—' }}</span>
+        </li>
+        <li class="d-flex justify-content-between gap-2">
+          <span class="text-muted-schono">Academic Score</span>
+          <span class="fw-semibold" id="dashScore">{% if profile.percentage %}{{ profile.percentage }}%{% elif profile.cgpa %}CGPA {{ profile.cgpa }}{% elif profile.cgpa_percentage %}{{ profile.cgpa_percentage }}%{% else %}—{% endif %}</span>
+        </li>
+        <li class="d-flex justify-content-between gap-2">
+          <span class="text-muted-schono">Family Income</span>
+          <span class="fw-semibold" id="dashIncome">{% if profile.annual_family_income != None %}₹{{ profile.annual_family_income }}{% else %}—{% endif %}</span>
+        </li>
+        <li class="d-flex justify-content-between gap-2">
+          <span class="text-muted-schono">Documents</span>
+          <span class="schono-badge {% if approved_docs_count == required_docs_count %}badge-success-soft{% else %}badge-warning-soft{% endif %} py-0" id="dashDocStatus">{{ approved_docs_count }}/{{ required_docs_count }} Approved</span>
+        </li>
+        <li class="d-flex justify-content-between gap-2">
+          <span class="text-muted-schono">Doc Review</span>
+          <span class="fw-semibold text-end">{{ pending_docs_count }} Pending &bull; {{ rejected_docs_count }} Rejected</span>
+        </li>
+      </ul>
+
+      <a href="{% url 'profile' %}" class="btn btn-schono-outline btn-sm w-100">
+        <i class="bi bi-pencil-square"></i> Manage My Profile
+      </a>
+    </section>
+
+    <!-- Upcoming Deadlines -->
+    <section class="schono-card p-3 p-md-4 mb-4">
+      <div class="d-flex align-items-center justify-content-between mb-2">
+        <h2 class="h6 fw-bold mb-0"><i class="bi bi-calendar-event text-primary-schono me-1"></i> Upcoming Deadlines</h2>
+        <a href="{% url 'scholarship_search' %}" class="small fw-semibold">All</a>
+      </div>
+      <div id="dashboardDeadlinesList">
+        {% for sch in upcoming_deadlines %}
+        <div class="deadline-item">
+          <div class="deadline-date-box"><span class="day">{{ sch.application_deadline|date:'d' }}</span><span class="month">{{ sch.application_deadline|date:'M' }}</span></div>
+          <div class="min-w-0 flex-grow-1">
+            <a href="{% url 'scholarship_detail_by_id' sch.id %}" class="fw-semibold small text-dark d-block text-truncate">{{ sch.name }}</a>
+            <div class="text-muted-schono" style="font-size:0.76rem;">{{ sch.amount_text }} &bull; {{ sch.deadline_status }}</div>
+          </div>
+        </div>
+        {% empty %}
+        <div class="small text-muted-schono">No upcoming deadlines.</div>
+        {% endfor %}
+      </div>
+    </section>
+
+    <!-- Saved Scholarships (real SavedScholarship records) -->
+    <section class="schono-card p-3 p-md-4 mb-4">
+      <div class="d-flex align-items-center justify-content-between mb-2">
+        <h2 class="h6 fw-bold mb-0"><i class="bi bi-bookmark text-primary-schono me-1"></i> Saved Scholarships</h2>
+        <a href="{% url 'saved_scholarships' %}" class="small fw-semibold">See all</a>
+      </div>
+      <div id="dashboardSavedList">
+        {% for item in recent_saved %}
+        <div class="notif-mini-item">
+          <div class="notif-mini-icon"><i class="bi bi-bookmark"></i></div>
+          <div class="min-w-0">
+            <div class="small fw-semibold">{{ item.scholarship.name|truncatechars:34 }}</div>
+            <div class="text-muted-schono" style="font-size:0.76rem;">Saved {{ item.saved_at|date:'d M Y' }}</div>
+          </div>
+        </div>
+        {% empty %}
+        <div class="small text-muted-schono">No saved scholarships yet.</div>
+        {% endfor %}
+      </div>
+    </section>
+
+    <!-- Recent Notifications (real Notification records only) -->
+    <section class="schono-card p-3 p-md-4">
+      <div class="d-flex align-items-center justify-content-between mb-2">
+        <h2 class="h6 fw-bold mb-0"><i class="bi bi-bell text-primary-schono me-1"></i> Recent Notifications</h2>
+        <a href="{% url 'notifications' %}" class="small fw-semibold">See all</a>
+      </div>
+      <div id="dashboardNotificationsList">
+        {% for note in recent_notifications %}
+        <div class="notif-mini-item">
+          <div class="notif-mini-icon"><i class="bi bi-bell{% if not note.is_read %}-fill{% endif %}"></i></div>
+          <div class="min-w-0">
+            <div class="small fw-semibold">{{ note.title|truncatechars:34 }}{% if not note.is_read %} <span class="badge bg-primary-schono">New</span>{% endif %}</div>
+            <div class="text-muted-schono" style="font-size:0.76rem;">{{ note.message|truncatechars:70 }}</div>
+            <div class="text-muted-schono" style="font-size:0.72rem;">{{ note.created_at|date:'d M Y, h:i A' }}</div>
+          </div>
+        </div>
+        {% empty %}
+        <div class="small text-muted-schono">No notifications yet.</div>
+        {% endfor %}
+      </div>
+    </section>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  window.SCHONO_DASHBOARD = {
+    scholarshipCount: {{ scholarship_count|default:0 }},
+    eligibleCount: {{ eligible_count|default:0 }},
+    savedCount: {{ saved_count|default:0 }},
+    applicationCount: {{ submitted_count|default:0 }},
+    pendingAppsCount: {{ pending_count|default:0 }},
+    approvedAppsCount: {{ approved_count|default:0 }},
+    rejectedAppsCount: {{ rejected_count|default:0 }},
+    pendingDocsCount: {{ pending_docs_count|default:0 }},
+    rejectedDocsCount: {{ rejected_docs_count|default:0 }},
+    unreadNotificationsCount: {{ unread_notifications_count|default:0 }},
+    upcomingDeadlineCount: {{ upcoming_deadline_count|default:0 }},
+    profileCompletion: {{ profile_completion|default:0 }}
+  };
+</script>
+<script src="{% static 'js/dashboard.js' %}"></script>
+{% endblock %}

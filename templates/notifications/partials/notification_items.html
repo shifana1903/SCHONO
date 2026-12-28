@@ -1,0 +1,52 @@
+{% url 'notifications' as notifications_page_url %}
+<div class="schono-card p-3 p-md-4 mb-3">
+  <div class="d-flex flex-wrap align-items-center justify-content-between gap-2">
+    <div class="d-flex flex-wrap gap-2" id="notifFilterPills">
+      <a class="notif-filter-pill{% if not unread_only and not notification_type %} active{% endif %}" href="{{ notifications_page_url }}">All</a>
+      <a class="notif-filter-pill{% if unread_only %} active{% endif %}" href="{{ notifications_page_url }}?filter=unread">Unread ({{ unread_count }})</a>
+      {% for value, label in notification_types %}
+      <a class="notif-filter-pill{% if notification_type == value %} active{% endif %}" href="{{ notifications_page_url }}?type={{ value }}{% if unread_only %}&amp;filter=unread{% endif %}">{{ label }}</a>
+      {% endfor %}
+    </div>
+    <form method="post" action="{% url 'notifications:mark_all_read' %}">
+      {% csrf_token %}
+      <input type="hidden" name="next" value="{{ request.get_full_path }}">
+      <button type="submit" class="btn btn-schono-soft btn-sm">
+        <i class="bi bi-check2-all"></i> Mark All Read
+      </button>
+    </form>
+  </div>
+</div>
+
+<div class="d-grid gap-3" id="notificationsList" data-server-rendered="1">
+  {% for note in notifications %}
+  <article class="schono-card p-3 p-md-4 {% if not note.is_read %}border-primary{% endif %}" data-notification-id="{{ note.id }}">
+    <div class="d-flex flex-wrap justify-content-between gap-2 align-items-start">
+      <div>
+        <div class="d-flex flex-wrap align-items-center gap-2 mb-1">
+          <span class="badge bg-{% if note.notification_type == 'document_verification' %}info{% elif note.notification_type == 'application_status' %}primary{% else %}warning text-dark{% endif %}">{{ note.get_notification_type_display }}</span>
+          {% if not note.is_read %}<span class="badge bg-success">New</span>{% endif %}
+          <span class="small text-muted-schono">{{ note.created_at|date:'d M Y, h:i A' }}</span>
+        </div>
+        <h6 class="fw-bold mb-1">{{ note.title }}</h6>
+        <p class="mb-2 small text-muted-schono">{{ note.message }}</p>
+        {% with dest=note.get_destination_url %}
+          {% if dest %}<a class="small fw-semibold" href="{{ dest }}">View details <i class="bi bi-arrow-right"></i></a>{% endif %}
+        {% endwith %}
+      </div>
+      {% if not note.is_read %}
+      <form method="post" action="{% url 'notifications:mark_read' note.id %}">
+        {% csrf_token %}
+        <input type="hidden" name="next" value="{{ request.get_full_path }}">
+        <button type="submit" class="btn btn-schono-ghost btn-sm"><i class="bi bi-check2"></i> Mark as read</button>
+      </form>
+      {% endif %}
+    </div>
+  </article>
+  {% empty %}
+  <div class="schono-card p-5 text-center text-muted-schono" id="notificationsEmptyState">
+    <i class="bi bi-bell-slash fs-2 d-block mb-2 text-secondary-schono"></i>
+    {% if unread_only or notification_type %}No notifications match this filter.{% else %}You're all caught up! No notifications yet.{% endif %}
+  </div>
+  {% endfor %}
+</div>

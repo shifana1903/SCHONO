@@ -1,0 +1,45 @@
+{% extends "admin/base_site.html" %}
+{% load i18n admin_urls static %}
+
+{% block content %}
+<div id="content-main">
+  <h1>{{ title }}</h1>
+
+  {% if error_message %}
+    <p class="errornote">{{ error_message }}</p>
+  {% endif %}
+
+  <p>Provide rejection remarks. The same remarks will be applied to all selected documents.</p>
+
+  <form method="post">
+    {% csrf_token %}
+    <input type="hidden" name="action" value="{{ action_name }}">
+    <input type="hidden" name="confirm_reject" value="yes">
+    {% for obj_id in selected_ids %}
+      <input type="hidden" name="_selected_action" value="{{ obj_id }}">
+    {% endfor %}
+
+    <div class="form-row">
+      <label for="id_admin_remarks"><strong>Admin remarks (required):</strong></label>
+      <textarea id="id_admin_remarks" name="admin_remarks" rows="4" cols="60" required>{{ admin_remarks }}</textarea>
+    </div>
+
+    <h2>Selected documents</h2>
+    <ul>
+      {% for document in documents %}
+        <li>
+          #{{ document.pk }} - {{ document.student_profile.full_name }} - {{ document.get_document_type_display }}
+          (current: {{ document.verification_status }})
+        </li>
+      {% empty %}
+        <li>No documents selected.</li>
+      {% endfor %}
+    </ul>
+
+    <div class="submit-row">
+      <input type="submit" value="Confirm rejection" class="default">
+      <a href="{% url 'admin:documents_document_changelist' %}" class="button cancel-link">Cancel</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

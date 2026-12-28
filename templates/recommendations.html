@@ -1,0 +1,70 @@
+{% extends "app_base.html" %}
+{% load static %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/recommendations.css' %}">
+{% endblock %}
+
+{% block app_content %}
+<div class="page-header">
+  <div>
+    <h1>Eligible Scholarship Matches</h1>
+    <p>Scholarships matching your saved profile under SCHONO's published eligibility rules.</p>
+  </div>
+  <span class="schono-badge badge-primary-soft">
+    <i class="bi bi-check2-circle"></i> {{ eligible_matches|length }} of {{ active_scholarship_count }} Active Scholarships Eligible
+  </span>
+</div>
+
+<div class="demo-banner mb-4">
+  <i class="bi bi-info-circle-fill"></i>
+  <span><strong>Rule-Based Matching:</strong> Results are computed from your saved profile and active scholarship records using SCHONO's eligibility engine. No machine-learning model or simulated rankings are used.</span>
+</div>
+
+<!-- Student Profile Basis Strip -->
+<section class="rec-profile-strip mb-4">
+  <div class="d-flex flex-wrap align-items-center justify-content-between gap-3">
+    <div class="d-flex align-items-center gap-2">
+      <div class="avatar-initials" style="width: 42px; height: 42px;">{{ profile.full_name|slice:':2'|upper|default:'S' }}</div>
+      <div>
+        <div class="fw-bold small">{{ profile.full_name|default:request.user.get_full_name|default:request.user.username }}</div>
+        <div class="text-muted-schono" style="font-size: 0.78rem;" id="recProfileSummary">
+          {% if profile %}{{ profile.course|default:'—' }} &bull; {% if profile.percentage %}{{ profile.percentage }}%{% elif profile.cgpa %}CGPA {{ profile.cgpa }}{% else %}—{% endif %} &bull; {% if profile.annual_family_income != None %}₹{{ profile.annual_family_income }}{% else %}—{% endif %} &bull; {{ profile.community_category|default:'—' }}{% else %}No profile details saved{% endif %}
+        </div>
+      </div>
+    </div>
+    <a href="{% url 'profile' %}" class="btn btn-schono-soft btn-sm">
+      <i class="bi bi-sliders"></i> Edit Profile
+    </a>
+  </div>
+</section>
+
+<!-- Eligible Scholarship List -->
+<section class="d-grid gap-3" id="recommendationsList">
+  {% for entry in eligible_matches %}
+  <article class="schono-card p-3 p-md-4">
+    <div class="d-flex flex-wrap align-items-start justify-content-between gap-2 mb-2">
+      <div>
+        <h2 class="h6 fw-bold mb-1">{{ entry.scholarship.name }}</h2>
+        <div class="small text-muted-schono">{{ entry.scholarship.provider }}</div>
+      </div>
+      <span class="schono-badge badge-success-soft"><i class="bi bi-check2-circle"></i> Eligible</span>
+    </div>
+    <div class="d-flex flex-wrap align-items-center gap-3 mb-2 small">
+      <span class="fw-semibold">{{ entry.scholarship.amount_text }}</span>
+      {% if entry.scholarship.application_deadline %}<span class="text-muted-schono">Deadline: {{ entry.scholarship.application_deadline|date:'d M Y' }}</span>{% endif %}
+    </div>
+    {% if entry.reasons %}
+    <ul class="small text-muted-schono mb-3 ps-3">
+      {% for reason in entry.reasons %}<li>{{ reason.message|default:reason }}</li>{% endfor %}
+    </ul>
+    {% endif %}
+    <a href="{% url 'scholarship_detail_by_id' entry.scholarship.id %}" class="btn btn-schono-primary btn-sm">View Details</a>
+  </article>
+  {% empty %}
+  <div class="schono-card p-4 small text-muted-schono">
+    No eligible scholarships found for your current profile.
+  </div>
+  {% endfor %}
+</section>
+{% endblock %}

@@ -1,0 +1,115 @@
+/* ==========================================================================
+   SCHONO – Student Profile Styles
+   ========================================================================== */
+
+.profile-hero-card {
+  background: linear-gradient(125deg, var(--schono-primary) 0%, #8C3B4E 100%);
+  border-radius: var(--schono-radius-lg);
+  padding: 2rem;
+  color: #FFFFFF;
+  position: relative;
+  overflow: hidden;
+  box-shadow: var(--schono-shadow-md);
+}
+.profile-avatar-lg {
+  width: 96px;
+  height: 96px;
+  border-radius: 50%;
+  background: var(--schono-accent);
+  color: var(--schono-primary);
+  font-size: 2.2rem;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 4px solid rgba(255, 255, 255, 0.85);
+  overflow: hidden;
+  position: relative;
+  flex-shrink: 0;
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.16);
+}
+.profile-avatar-lg img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.profile-avatar-edit-btn {
+  position: absolute;
+  bottom: 0;
+  right: 0;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: #FFFFFF;
+  color: var(--schono-primary);
+  border: 2px solid var(--schono-primary);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.85rem;
+  cursor: pointer;
+  transition: var(--schono-transition);
+}
+.profile-avatar-edit-btn:hover {
+  background: var(--schono-accent);
+}
+
+.profile-section-card {
+  background: #FFFFFF;
+  border: 1px solid var(--schono-border);
+  border-radius: var(--schono-radius);
+  padding: 1.5rem;
+  box-shadow: var(--schono-shadow-xs);
+  height: 100%;
+}
+.profile-section-title {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: var(--schono-text);
+  padding-bottom: 0.85rem;
+  margin-bottom: 1.15rem;
+  border-bottom: 1px solid var(--schono-border);
+}
+.profile-section-title i {
+  color: var(--schono-primary);
+}
+
+.profile-doc-item {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  background: var(--schono-bg);
+  border: 1px solid var(--schono-border);
+  border-radius: var(--schono-radius-sm);
+  padding: 0.9rem 1rem;
+}
+.profile-doc-icon {
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  background: var(--schono-accent);
+  color: var(--schono-primary);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.15rem;
+  flex-shrink: 0;
+}
+
+.edit-mode-banner {
+  background: var(--schono-warning-bg);
+  border: 1px solid #F0CFA0;
+  color: var(--schono-warning);
+  border-radius: var(--schono-radius-sm);
+  padding: 0.75rem 1rem;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}

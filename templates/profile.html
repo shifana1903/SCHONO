@@ -1,0 +1,330 @@
+{% extends "app_base.html" %}
+{% load static %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/profile.css' %}">
+{% endblock %}
+
+{% block app_content %}
+<div class="page-header">
+  <div>
+    <h1>My Profile</h1>
+    <p>View and update your personal, academic, financial, and certificate records.</p>
+  </div>
+  <div class="d-flex flex-wrap gap-2">
+    <button type="button" class="btn btn-schono-primary" id="editProfileBtn">
+      <i class="bi bi-pencil-square"></i> Edit Profile
+    </button>
+    <button type="button" class="btn btn-schono-ghost d-none" id="cancelEditProfileBtn">
+      Cancel
+    </button>
+    <button type="submit" form="profileForm" class="btn btn-schono-primary d-none" id="saveProfileBtn">
+      <i class="bi bi-check2-circle"></i> Save Changes
+    </button>
+  </div>
+</div>
+
+<!-- Profile Hero Card -->
+<section class="profile-hero-card mb-4">
+  <div class="d-flex flex-wrap align-items-center gap-4">
+    <div class="position-relative">
+      <div class="profile-avatar-lg js-student-avatar" id="profileAvatarLarge">AK</div>
+      <label for="profileImageInput" class="profile-avatar-edit-btn" title="Upload profile photo (local preview)" aria-label="Change profile image">
+        <i class="bi bi-camera-fill"></i>
+      </label>
+      <input type="file" id="profileImageInput" accept="image/*" class="d-none">
+    </div>
+    <div class="flex-grow-1 min-w-0">
+      <h2 class="h3 fw-bold text-white mb-1" id="profileHeroName">{{ profile.full_name|default:request.user.get_full_name|default:request.user.username }}</h2>
+      <div class="opacity-75 mb-2" id="profileHeroSubtitle">{{ profile.course|default:"Course not set" }}{% if profile.college_name %} &bull; {{ profile.college_name }}{% endif %}</div>
+      <div class="d-flex flex-wrap gap-2">
+        <span class="badge bg-white text-primary-schono rounded-pill px-3 py-1 fw-semibold">
+          <i class="bi bi-geo-alt-fill me-1"></i> <span id="profileHeroLocation">{% if profile.district %}{{ profile.district }}, {% endif %}{{ profile.state|default:"Tamil Nadu" }}</span>
+        </span>
+        <span class="badge bg-white bg-opacity-25 text-white rounded-pill px-3 py-1 fw-semibold">
+          <i class="bi bi-patch-check-fill me-1"></i> <span id="profileHeroDocsBadge">{{ approved_docs_count }}/{{ required_docs_count }} Docs Verified</span>
+        </span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Edit Mode Banner -->
+<div class="edit-mode-banner mb-4 d-none" id="editModeBanner">
+  <div>
+    <i class="bi bi-pencil-fill me-1"></i>
+    <strong>Edit Mode Active:</strong> Update any field below and click <strong>Save Changes</strong> to save to your SCHONO account.
+  </div>
+</div>
+
+<!-- Editable Profile Form -->
+<form id="profileForm" method="post" action="{% url 'profile' %}" novalidate>
+  {% csrf_token %}
+  {% if form.errors %}
+  <div class="alert alert-danger mb-3">
+    <div class="fw-semibold mb-1">Please correct the errors below.</div>
+    <ul class="mb-0 ps-3">
+      {% for field in form %}
+        {% for error in field.errors %}<li>{{ field.label }}: {{ error }}</li>{% endfor %}
+      {% endfor %}
+      {% for error in form.non_field_errors %}<li>{{ error }}</li>{% endfor %}
+    </ul>
+  </div>
+  {% endif %}
+  <div class="row g-4">
+    <!-- Personal Information -->
+    <div class="col-lg-6">
+      <section class="profile-section-card">
+        <h3 class="profile-section-title"><i class="bi bi-person-lines-fill"></i> Personal Information</h3>
+        <div class="row g-3">
+          <div class="col-sm-6">
+            <label for="pfFullName" class="form-label">Full Name</label>
+            <input type="text" class="form-control js-profile-field" id="pfFullName" name="full_name" value="{{ profile.full_name|default:'' }}" disabled required>
+          </div>
+          <div class="col-sm-6">
+            <label for="pfDob" class="form-label">Date of Birth</label>
+            <input type="date" class="form-control js-profile-field" id="pfDob" name="date_of_birth" value="{{ profile.date_of_birth|date:'Y-m-d' }}" disabled>
+          </div>
+          <div class="col-sm-6">
+            <label for="pfGender" class="form-label">Gender</label>
+            <select class="form-select js-profile-field" id="pfGender" name="gender" data-selected="{{ profile.gender|default:'' }}" disabled>
+              <option value="Female">Female</option>
+              <option value="Male">Male</option>
+              <option value="Non-binary">Non-binary</option>
+              <option value="Prefer not to say">Prefer not to say</option>
+            </select>
+          </div>
+          <div class="col-sm-6">
+            <label for="pfMobile" class="form-label">Mobile Number</label>
+            <input type="tel" class="form-control js-profile-field" id="pfMobile" name="phone_number" value="{{ profile.phone_number|default:'' }}" disabled>
+          </div>
+          <div class="col-12">
+            <label for="pfEmail" class="form-label">Email Address</label>
+            <input type="email" class="form-control js-profile-field" id="pfEmail" name="email" value="{{ profile.email|default:request.user.email }}" disabled required>
+          </div>
+          <div class="col-12">
+            <label for="pfAddress" class="form-label">Address</label>
+            <input type="text" class="form-control js-profile-field" id="pfAddress" name="address" value="{{ profile.address|default:'' }}" disabled>
+          </div>
+          <div class="col-sm-6">
+            <label for="pfDistrict" class="form-label">District</label>
+            <input type="text" class="form-control js-profile-field" id="pfDistrict" name="district" value="{{ profile.district|default:'' }}" disabled>
+          </div>
+          <div class="col-sm-6">
+            <label for="pfState" class="form-label">State</label>
+            <select class="form-select js-profile-field" id="pfState" name="state" data-selected="{{ profile.state|default:'Tamil Nadu' }}" disabled>
+              <option value="Tamil Nadu">Tamil Nadu</option>
+              <option value="Kerala">Kerala</option>
+              <option value="Karnataka">Karnataka</option>
+              <option value="Andhra Pradesh">Andhra Pradesh</option>
+              <option value="Telangana">Telangana</option>
+              <option value="Maharashtra">Maharashtra</option>
+              <option value="Other">Other</option>
+            </select>
+          </div>
+          <div class="col-sm-6">
+            <label for="pfPinCode" class="form-label">PIN Code</label>
+            <input type="text" class="form-control js-profile-field" id="pfPinCode" name="pin_code" value="{{ profile.pin_code|default:'' }}" disabled>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- Academic Information -->
+    <div class="col-lg-6">
+      <section class="profile-section-card">
+        <h3 class="profile-section-title"><i class="bi bi-mortarboard-fill"></i> Academic Information</h3>
+        <div class="row g-3">
+          <div class="col-12">
+            <label for="pfInstitution" class="form-label">Institution Name</label>
+            <input type="text" class="form-control js-profile-field" id="pfInstitution" name="college_name" value="{{ profile.college_name|default:'' }}" disabled>
+          </div>
+          <div class="col-sm-6">
+            <label for="pfCourse" class="form-label">Course</label>
+            <input type="text" class="form-control js-profile-field" id="pfCourse" name="course" value="{{ profile.course|default:'' }}" disabled>
+          </div>
+          <div class="col-sm-6">
+            <label for="pfEducationLevel" class="form-label">Education Level</label>
+            <select class="form-select js-profile-field" id="pfEducationLevel" name="education_level" disabled>
+              <option value="" {% if not profile.education_level %}selected{% endif %}>Select education level</option>
+              <option value="Higher Secondary" {% if profile.education_level == 'Higher Secondary' %}selected{% endif %}>Higher Secondary</option>
+              <option value="Diploma" {% if profile.education_level == 'Diploma' %}selected{% endif %}>Diploma</option>
+              <option value="ITI" {% if profile.education_level == 'ITI' %}selected{% endif %}>ITI</option>
+              <option value="Undergraduate" {% if profile.education_level == 'Undergraduate' %}selected{% endif %}>Undergraduate</option>
+              <option value="Postgraduate" {% if profile.education_level == 'Postgraduate' %}selected{% endif %}>Postgraduate</option>
+            </select>
+          </div>
+          <div class="col-sm-6">
+            <label for="pfDepartment" class="form-label">Department</label>
+            <input type="text" class="form-control js-profile-field" id="pfDepartment" name="department" value="{{ profile.department|default:'' }}" disabled>
+          </div>
+          <div class="col-sm-6">
+            <label for="pfAcademicYear" class="form-label">Current Academic Year</label>
+            <select class="form-select js-profile-field" id="pfAcademicYear" name="current_academic_year" disabled>
+              <option value="" {% if not profile.current_academic_year %}selected{% endif %}>Select academic year</option>
+              <option value="1st Year" {% if profile.current_academic_year == '1st Year' %}selected{% endif %}>1st Year</option>
+              <option value="2nd Year" {% if profile.current_academic_year == '2nd Year' %}selected{% endif %}>2nd Year</option>
+              <option value="3rd Year" {% if profile.current_academic_year == '3rd Year' %}selected{% endif %}>3rd Year</option>
+              <option value="4th Year" {% if profile.current_academic_year == '4th Year' %}selected{% endif %}>4th Year</option>
+              <option value="Final Year" {% if profile.current_academic_year == 'Final Year' %}selected{% endif %}>Final Year</option>
+            </select>
+          </div>
+          <div class="col-sm-4">
+            <label for="pfPercentage" class="form-label">Score (%)</label>
+            <input type="number" class="form-control js-profile-field" id="pfPercentage" name="percentage" value="{{ profile.percentage|default_if_none:'' }}" min="0" max="100" step="0.01" disabled>
+          </div>
+          <div class="col-sm-4">
+            <label for="pfCgpa" class="form-label">CGPA</label>
+            <input type="number" class="form-control js-profile-field" id="pfCgpa" name="cgpa" value="{{ profile.cgpa|default_if_none:'' }}" min="0" max="10" step="0.01" disabled>
+          </div>
+          <div class="col-sm-4">
+            <label for="pfAdmissionYear" class="form-label">Admission Year</label>
+            <input type="number" class="form-control js-profile-field" id="pfAdmissionYear" name="admission_year" value="{{ profile.admission_year|default_if_none:'' }}" min="1990" max="2100" disabled>
+          </div>
+          <div class="col-sm-4">
+            <label for="pfCollegeType" class="form-label">College Type</label>
+            <select class="form-select js-profile-field" id="pfCollegeType" name="college_type" data-selected="{{ profile.college_type|default:'' }}" disabled>
+              <option value="">Select</option>
+              <option value="Government">Government</option>
+              <option value="Government Aided">Government Aided</option>
+              <option value="Private">Private</option>
+              <option value="Autonomous">Autonomous</option>
+              <option value="Other">Other</option>
+            </select>
+          </div>
+          <div class="col-sm-12">
+            <label for="pfSchoolInfo" class="form-label">Previous Qualification / School Info</label>
+            <input type="text" class="form-control js-profile-field" id="pfSchoolInfo" name="previous_academic_qualification" value="{{ profile.previous_academic_qualification|default:'' }}" disabled>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- Financial & Additional Information -->
+    <div class="col-lg-6">
+      <section class="profile-section-card">
+        <h3 class="profile-section-title"><i class="bi bi-wallet2"></i> Financial &amp; Additional Information</h3>
+        <div class="row g-3">
+          <div class="col-sm-6">
+            <label for="pfAnnualIncome" class="form-label">Annual Family Income (₹)</label>
+            <input type="number" class="form-control js-profile-field" id="pfAnnualIncome" name="annual_family_income" value="{{ profile.annual_family_income|default_if_none:'' }}" min="0" step="1000" disabled>
+          </div>
+          <div class="col-sm-6">
+            <label for="pfParentOccupation" class="form-label">Parent / Guardian Occupation</label>
+            <input type="text" class="form-control js-profile-field" id="pfParentOccupation" name="parent_guardian_occupation" value="{{ profile.parent_guardian_occupation|default:'' }}" disabled>
+          </div>
+          <div class="col-12">
+            <label for="pfIncomeCategory" class="form-label">Income Category</label>
+            <select class="form-select js-profile-field" id="pfIncomeCategory" name="income_category" disabled>
+              <option value="" {% if not profile.income_category %}selected{% endif %}>Select income category</option>
+              <option value="Below 1 Lakh" {% if profile.income_category == 'Below 1 Lakh' %}selected{% endif %}>Below ₹1,00,000</option>
+              <option value="1L - 2.5L" {% if profile.income_category == '1L - 2.5L' %}selected{% endif %}>₹1,00,001 – ₹2,50,000</option>
+              <option value="2.5L - 5L" {% if profile.income_category == '2.5L - 5L' %}selected{% endif %}>₹2,50,001 – ₹5,00,000</option>
+              <option value="5L - 8L" {% if profile.income_category == '5L - 8L' %}selected{% endif %}>₹5,00,001 – ₹8,00,000</option>
+              <option value="Above 8L" {% if profile.income_category == 'Above 8L' %}selected{% endif %}>Above ₹8,00,000</option>
+            </select>
+          </div>
+          <div class="col-sm-6">
+            <label for="pfCommunity" class="form-label">Community / Category</label>
+            <select class="form-select js-profile-field" id="pfCommunity" name="community_category" disabled>
+              <option value="" {% if not profile.community_category %}selected{% endif %}>Select community / category</option>
+              <option value="OC" {% if profile.community_category == 'OC' %}selected{% endif %}>OC / General</option>
+              <option value="BC" {% if profile.community_category == 'BC' %}selected{% endif %}>BC</option>
+              <option value="MBC" {% if profile.community_category == 'MBC' %}selected{% endif %}>MBC</option>
+              <option value="DNC" {% if profile.community_category == 'DNC' %}selected{% endif %}>DNC</option>
+              <option value="SC" {% if profile.community_category == 'SC' %}selected{% endif %}>SC</option>
+              <option value="ST" {% if profile.community_category == 'ST' %}selected{% endif %}>ST</option>
+              <option value="SCC" {% if profile.community_category == 'SCC' %}selected{% endif %}>SCC</option>
+              <option value="Prefer not to say" {% if profile.community_category == 'Prefer not to say' %}selected{% endif %}>Prefer not to say</option>
+            </select>
+          </div>
+          <div class="col-sm-6">
+            <label for="pfSchoolBackground" class="form-label">School Background</label>
+            <select class="form-select js-profile-field" id="pfSchoolBackground" name="school_background" data-selected="{{ profile.school_background|default:'' }}" disabled>
+              <option value="">Select</option>
+              <option value="Government">Government</option>
+              <option value="Government Aided">Government Aided</option>
+              <option value="Private">Private</option>
+              <option value="Other">Other</option>
+            </select>
+          </div>
+          <div class="col-12">
+            <label for="pfOtherInfo" class="form-label">Additional Notes</label>
+            <textarea class="form-control js-profile-field" id="pfOtherInfo" name="other_eligibility_info" rows="2" disabled>{{ profile.other_eligibility_info|default:'' }}</textarea>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- Uploaded Documents & Verification Status -->
+    <div class="col-lg-6">
+      <section class="profile-section-card">
+        <div class="d-flex align-items-center justify-content-between mb-3 pb-2 border-bottom" style="border-color: var(--schono-border) !important;">
+          <h3 class="h6 fw-bold mb-0 d-flex align-items-center gap-2"><i class="bi bi-file-earmark-check text-primary-schono"></i> Uploaded Documents</h3>
+          <a href="{% url 'student_details' %}?step=5" class="btn btn-schono-soft btn-sm">
+            <i class="bi bi-upload"></i> Manage Uploads
+          </a>
+        </div>
+        <div class="d-grid gap-2" id="profileDocsList">
+          {% for row in document_rows %}
+          <div class="profile-doc-item">
+            <div class="d-flex align-items-center gap-3 min-w-0">
+              <div class="profile-doc-icon"><i class="bi bi-file-earmark-check"></i></div>
+              <div class="min-w-0">
+                <div class="fw-semibold small text-truncate">{{ row.label }}{% if row.required %} <span class="text-danger">*</span>{% endif %}</div>
+                <div class="text-muted-schono text-truncate" style="font-size:0.76rem;">
+                  {% if row.document %}{{ row.document.original_filename }} &bull; {{ row.document.uploaded_at|date:"d M Y" }}{% else %}No file uploaded{% endif %}
+                </div>
+                {% if row.document and row.document.verification_status == 'Rejected' and row.document.admin_remarks %}
+                <div class="small text-danger mt-1" style="font-size:0.76rem;"><strong>Admin remarks:</strong> {{ row.document.admin_remarks }}</div>
+                {% endif %}
+              </div>
+            </div>
+            {% if row.document %}
+              <span class="schono-badge badge-{% if row.document.verification_status == 'Approved' %}success{% elif row.document.verification_status == 'Rejected' %}danger{% else %}warning{% endif %}-soft">
+                <i class="bi bi-{% if row.document.verification_status == 'Approved' %}check-circle-fill{% elif row.document.verification_status == 'Rejected' %}x-circle-fill{% else %}hourglass-split{% endif %}"></i>
+                {% if row.document.verification_status == 'Pending' %}Pending Review{% else %}{{ row.document.verification_status }}{% endif %}
+              </span>
+              <a href="{% url 'documents:student_document_detail' row.document.id %}" class="btn btn-schono-ghost btn-sm py-1 px-2" title="Document details"><i class="bi bi-eye"></i></a>
+            {% else %}
+              <span class="schono-badge badge-neutral-soft">Not Uploaded</span>
+            {% endif %}
+          </div>
+          {% endfor %}
+        </div>
+        <div class="demo-banner mt-3">
+          <i class="bi bi-info-circle-fill"></i>
+          <span>Certificates are verified manually by an administrator. Status shown here reflects your uploaded records.</span>
+        </div>
+      </section>
+    </div>
+  </div>
+</form>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'js/dashboard.js' %}"></script>
+<script>
+  document.addEventListener('DOMContentLoaded', function () {
+    // Apply server-selected values for selects.
+    document.querySelectorAll('select[data-selected]').forEach(function (el) {
+      var val = el.getAttribute('data-selected');
+      if (val !== null && val !== '') el.value = val;
+    });
+    // Simple edit toggle (works with server POST save).
+    var editBtn = document.getElementById('editProfileBtn');
+    var cancelBtn = document.getElementById('cancelEditProfileBtn');
+    var saveBtn = document.getElementById('saveProfileBtn');
+    var banner = document.getElementById('editModeBanner');
+    function setEdit(on) {
+      document.querySelectorAll('.js-profile-field').forEach(function (el) { el.disabled = !on; });
+      if (editBtn) editBtn.classList.toggle('d-none', on);
+      if (cancelBtn) cancelBtn.classList.toggle('d-none', !on);
+      if (saveBtn) saveBtn.classList.toggle('d-none', !on);
+      if (banner) banner.classList.toggle('d-none', !on);
+    }
+    if (editBtn) editBtn.addEventListener('click', function () { setEdit(true); });
+    if (cancelBtn) cancelBtn.addEventListener('click', function () { window.location.reload(); });
+  });
+</script>
+{% endblock %}

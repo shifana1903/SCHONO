@@ -1,0 +1,109 @@
+/* ==========================================================================
+   SCHONO – AI Recommendations Page Styles
+   ========================================================================== */
+
+.rec-profile-strip {
+  background: #FFFFFF;
+  border: 1px solid var(--schono-border);
+  border-radius: var(--schono-radius);
+  padding: 1.15rem 1.35rem;
+  box-shadow: var(--schono-shadow-xs);
+}
+
+.rec-card {
+  background: #FFFFFF;
+  border: 1px solid var(--schono-border);
+  border-radius: var(--schono-radius-lg);
+  padding: 1.5rem;
+  box-shadow: var(--schono-shadow-xs);
+  transition: var(--schono-transition);
+  position: relative;
+}
+.rec-card:hover {
+  border-color: var(--schono-secondary);
+  box-shadow: var(--schono-shadow-md);
+  transform: translateY(-2px);
+}
+.rec-card.top-rank {
+  border-left: 5px solid var(--schono-primary);
+}
+
+.rank-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 44px;
+  height: 30px;
+  padding: 0 0.65rem;
+  border-radius: 999px;
+  background: var(--schono-primary);
+  color: #FFFFFF;
+  font-weight: 800;
+  font-size: 0.82rem;
+}
+.rank-badge.secondary {
+  background: var(--schono-accent);
+  color: var(--schono-primary);
+}
+
+/* Circular Match Meter using CSS conic-gradient */
+.match-ring {
+  --match-pct: 90%;
+  width: 78px;
+  height: 78px;
+  border-radius: 50%;
+  background: conic-gradient(var(--schono-primary) var(--match-pct), var(--schono-accent) 0);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  position: relative;
+}
+.match-ring-inner {
+  width: 60px;
+  height: 60px;
+  border-radius: 50%;
+  background: #FFFFFF;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  line-height: 1;
+}
+.match-ring-value {
+  font-size: 1.05rem;
+  font-weight: 800;
+  color: var(--schono-primary);
+}
+.match-ring-label {
+  font-size: 0.62rem;
+  font-weight: 600;
+  color: var(--schono-text-muted);
+  text-transform: uppercase;
+  margin-top: 2px;
+}
+
+.rec-explanation {
+  background: var(--schono-accent-soft);
+  border-left: 3px solid var(--schono-secondary);
+  border-radius: 0 var(--schono-radius-sm) var(--schono-radius-sm) 0;
+  padding: 0.7rem 0.95rem;
+  font-size: 0.86rem;
+  color: var(--schono-text);
+}
+
+.factor-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  background: var(--schono-bg);
+  border: 1px solid var(--schono-border);
+  border-radius: 999px;
+  padding: 0.25rem 0.65rem;
+  font-size: 0.76rem;
+  font-weight: 600;
+  color: var(--schono-text);
+}
+.factor-pill i {
+  color: var(--schono-success);
+}
